@@ -100,7 +100,7 @@ export default function Page() {
         setHasPaid(Boolean(paid))
         setCheckoutEmail(email ?? '')
         setCheckoutCompleted(Boolean(paid))
-        if (paid) window.location.assign(`/auth/signup${email ? `?email=${encodeURIComponent(email)}` : ''}`)
+        if (paid) window.location.assign(`/auth/create-account${email ? `?email=${encodeURIComponent(email)}` : ''}`)
         setAuthLoading(false)
       })
       .catch(() => setAuthLoading(false))
