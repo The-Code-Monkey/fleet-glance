@@ -136,8 +136,10 @@ export default function Page() {
 
   if (showMarketing) return <MarketingHome onLaunch={() => setShowMarketing(false)} />
   if (authLoading) return <main className="auth-shell"><div className="auth-loading">Loading FleetGlance…</div></main>
-  if (!hasPaid) return <PaymentWall onContinue={() => { window.location.href = '/auth/signup' }} />
+  if (!hasPaid && !user) return <PaymentWall onContinue={() => { window.location.href = '/auth/signup' }} />
   if (!user) return <main className="auth-shell"><div className="auth-loading">Redirecting to account setup…</div></main>
+  window.location.replace('/dashboard')
+  return null
 
   function addBulkVehicles(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
