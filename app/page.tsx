@@ -11,7 +11,7 @@ function MarketingHome({ onLaunch }: { onLaunch: () => void }) {
     <main className="marketing-shell">
       <nav className="marketing-nav" aria-label="Main navigation">
         <a className="marketing-brand" href="#top"><span className="brand-mark">F</span><span><strong>FleetGlance</strong><small>Vehicle operations</small></span></a>
-        <div className="marketing-links"><a href="#how-it-works">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a></div>
+        <div className="marketing-links"><a href="#how-it-works" onClick={(event) => { event.preventDefault(); document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' }) }}>How it works</a><a href="#features" onClick={(event) => { event.preventDefault(); document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' }) }}>Features</a><a href="#pricing" onClick={(event) => { event.preventDefault(); document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' }) }}>Pricing</a></div>
         <div className="marketing-nav-actions"><a className="text-button" href="/auth/login">Sign in</a><a className="lime-button" href="/auth/signup">Start tracking</a></div>
       </nav>
 
@@ -165,7 +165,7 @@ export default function Page() {
           <article><span className="stat-label">Open recalls</span><strong>{vehicles.reduce((sum, v) => sum + v.recalls, 0)}</strong><small className="alert">● Across 2 vehicles</small></article>
         </section>
 
-        <section className="fleet-section"><div className="section-heading"><div><h2>Your fleet</h2><p>Live compliance status for all registered vehicles.</p></div><button className="secondary-button" type="button" onClick={() => setNotice('Fleet data is up to date')}>↻ Refresh data</button></div>
+        <section className="fleet-section"><div className="section-heading"><div><h2>Your fleet</h2><p>Live compliance status for all registered vehicles.</p></div><button className="secondary-button" type="button" onClick={() => setNotice('Fleet data is up to date')}>�� Refresh data</button></div>
           {notice && <p className="notice" role="status">{notice}</p>}
           <div className="table-wrap"><table><thead><tr><th>Registration</th><th>Make &amp; model</th><th>MOT status</th><th>Tax status</th><th>Recalls</th><th aria-label="Actions" /></tr></thead><tbody>{vehicles.map((vehicle) => <tr key={vehicle.registration}><td><strong className="plate">{vehicle.registration}</strong></td><td>{vehicle.vehicle}</td><td><Status value={vehicle.mot} /><small>{vehicle.motDate}</small></td><td><Status value={vehicle.tax} /></td><td><span className={vehicle.recalls ? 'recall-count' : 'recall-clear'}>{vehicle.recalls ? `${vehicle.recalls} open` : 'None'}</span></td><td><button className="row-action" type="button" aria-label={`Open ${vehicle.registration}`}>•••</button></td></tr>)}</tbody></table></div>
         </section>
