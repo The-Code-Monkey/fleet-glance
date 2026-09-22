@@ -52,7 +52,7 @@ export default function Page() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div className="brand"><span className="brand-mark">F</span><div><strong>Fleetline</strong><small>Vehicle operations</small></div></div>
+        <div className="brand"><span className="brand-mark">F</span><div><strong>FleetGlance</strong><small>Vehicle operations</small></div></div>
         <nav aria-label="Primary navigation">
           <a className="active" href="#dashboard"><span aria-hidden="true">◈</span>Dashboard</a>
           <a href="#add-vehicle"><span aria-hidden="true">＋</span>Add vehicle</a>

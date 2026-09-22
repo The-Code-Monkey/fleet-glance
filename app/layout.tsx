@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Fleetline — Vehicle operations',
+  title: 'FleetGlance — Vehicle operations',
   description: 'Lightweight fleet management for UK businesses.',
 }
 
