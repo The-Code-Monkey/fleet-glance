@@ -9,7 +9,10 @@ export async function GET(request: Request) {
   try {
     const stripe = new Stripe(secretKey)
     const session = await stripe.checkout.sessions.retrieve(sessionId)
-    return NextResponse.json({ paid: session.payment_status === 'paid' })
+    return NextResponse.json({
+      paid: session.payment_status === 'paid',
+      email: session.customer_details?.email ?? session.customer_email ?? null,
+    })
   } catch {
     return NextResponse.json({ paid: false }, { status: 400 })
   }

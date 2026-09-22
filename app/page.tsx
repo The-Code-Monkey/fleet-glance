@@ -33,10 +33,10 @@ function PaymentWall({ onContinue }: { onContinue: () => void }) {
   return <main className="auth-shell"><section className="auth-card paywall-card"><div className="brand auth-brand"><span className="brand-mark">F</span><div><strong>FleetGlance</strong><small>Vehicle operations</small></div></div><div className="auth-copy"><p className="eyebrow">Fleet compliance, without the chase</p><h1>Know what needs attention.</h1><p>Choose the plan that fits your fleet, then create your account.</p></div><div className="billing-toggle" role="group" aria-label="Billing cycle"><button type="button" className={billing === 'monthly' ? 'selected' : ''} onClick={() => setBilling('monthly')}>Monthly</button><button type="button" className={billing === 'yearly' ? 'selected' : ''} onClick={() => setBilling('yearly')}>Yearly <small>5% off</small></button></div><div className="tier-grid"><button type="button" className={`tier-option ${plan === 'standard' ? 'selected' : ''}`} onClick={() => setPlan('standard')}><strong>Standard</strong><span>Email alerts &amp; core tracking</span><b>£{billing === 'monthly' ? '5.00' : '57.00'}<small> / {billing === 'monthly' ? 'month' : 'year'}</small></b></button><button type="button" className={`tier-option ${plan === 'pro' ? 'selected' : ''}`} onClick={() => setPlan('pro')}><strong>Pro</strong><span>SMS, multiple users &amp; documents</span><b>£{billing === 'monthly' ? '12.00' : '136.80'}<small> / {billing === 'monthly' ? 'month' : 'year'}</small></b></button></div><button className="enterprise-card" type="button" onClick={() => window.location.href = 'mailto:hello@fleetglance.co.uk?subject=Enterprise%20FleetGlance%20quote'}><span><strong>Enterprise</strong><small>Everything in Pro, plus direct API access, bulk CSV scheduling, custom reporting and a dedicated account manager.</small></span><span className="enterprise-link">Contact us for a tailored quote <b>→</b></span></button><label className="vehicle-count" htmlFor="vehicle-count">How many vehicles? <input id="vehicle-count" type="number" min={1} value={vehicleCount} onChange={(event) => setVehicleCount(Math.max(1, Number(event.target.value) || 1))} /></label><div className="plan-card"><div><strong>{plan === 'standard' ? 'Standard' : 'Pro'} plan</strong><p>{extraVehicles ? `Includes ${extraVehicles} additional vehicle${extraVehicles === 1 ? '' : 's'}` : 'Base price includes 1–5 vehicles'}</p></div><strong className="plan-price">£{total.toFixed(2)} <small>per {billing === 'monthly' ? 'month' : 'year'}</small></strong></div><button className="primary-button auth-submit" type="button" onClick={checkout} disabled={loading}>{loading ? 'Opening secure checkout…' : `Continue for £${total.toFixed(2)}`}</button>{error && <p className="auth-message" role="alert">{error}</p>}<p className="paywall-note">Secure payment powered by Stripe. Already paid? <button type="button" onClick={onContinue}>Sign in</button></p></section></main>
 }
 
-function AuthScreen() {
+function AuthScreen({ initialEmail = '', paidSignup = false }: { initialEmail?: string; paidSignup?: boolean }) {
   const supabase = createClient()
-  const [mode, setMode] = useState<'login' | 'signup'>('login')
-  const [email, setEmail] = useState('')
+  const [mode, setMode] = useState<'login' | 'signup'>(paidSignup ? 'signup' : 'login')
+  const [email, setEmail] = useState(initialEmail)
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
@@ -92,6 +92,8 @@ export default function Page() {
   const [user, setUser] = useState<User | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
   const [hasPaid, setHasPaid] = useState(false)
+  const [checkoutEmail, setCheckoutEmail] = useState('')
+  const [checkoutCompleted, setCheckoutCompleted] = useState(false)
   const [vehicles, setVehicles] = useState(initialVehicles)
 
   useEffect(() => {
@@ -103,8 +105,10 @@ export default function Page() {
     }
     fetch(`/api/checkout/verify?session_id=${encodeURIComponent(sessionId)}`)
       .then((response) => response.json())
-      .then(({ paid }) => {
+      .then(({ paid, email }) => {
         setHasPaid(Boolean(paid))
+        setCheckoutEmail(email ?? '')
+        setCheckoutCompleted(Boolean(paid))
         setAuthLoading(false)
       })
       .catch(() => setAuthLoading(false))
@@ -132,7 +136,7 @@ export default function Page() {
 
   if (authLoading) return <main className="auth-shell"><div className="auth-loading">Loading FleetGlance…</div></main>
   if (!hasPaid) return <PaymentWall onContinue={() => setHasPaid(true)} />
-  if (!user) return <AuthScreen />
+  if (!user) return <AuthScreen initialEmail={checkoutEmail} paidSignup={checkoutCompleted} />
 
   function addBulkVehicles(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
