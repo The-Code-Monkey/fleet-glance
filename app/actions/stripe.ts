@@ -13,7 +13,7 @@ export async function startFleetGlanceCheckout(plan: Plan, billing: BillingCycle
   const extraPrice = plan === 'standard' ? 200 : 400
   const yearlyMultiplier = billing === 'yearly' ? 12 * 0.95 : 1
   const totalInCents = product.priceInCents + Math.round(extraVehicles * extraPrice * yearlyMultiplier)
-  const origin = process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL?.replace(/\/auth\/callback$/, '') || 'http://localhost:3000'
+  const origin = 'https://fleetglance.co.uk'
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',
     line_items: [{
