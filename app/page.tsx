@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { User } from '@supabase/supabase-js'
+import type { AuthChangeEvent, Session, User } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
 import { startFleetGlanceCheckout } from '@/app/actions/stripe'
 
@@ -109,11 +109,11 @@ export default function Page() {
       })
       .catch(() => setAuthLoading(false))
     const supabase = createClient()
-    supabase.auth.getUser().then(({ data }) => {
+    supabase.auth.getUser().then(({ data }: { data: { user: User | null } }) => {
       setUser(data.user)
       setAuthLoading(false)
     })
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null))
+    const { data: listener } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => setUser(session?.user ?? null))
     return () => listener.subscription.unsubscribe()
   }, [])
   const [plate, setPlate] = useState('')
