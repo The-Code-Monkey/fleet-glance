@@ -1,6 +1,43 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import type { User } from '@supabase/supabase-js'
+import { createClient } from '@/lib/supabase/client'
+
+function AuthScreen() {
+  const supabase = createClient()
+  const [mode, setMode] = useState<'login' | 'signup'>('login')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setLoading(true)
+    setMessage('')
+
+    const result = mode === 'login'
+      ? await supabase.auth.signInWithPassword({ email, password })
+      : await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ?? `${window.location.origin}/auth/callback`,
+          },
+        })
+
+    if (result.error) {
+      setMessage(result.error.message.toLowerCase().includes('confirm') ? 'Check your email to confirm your account.' : 'Invalid email or password.')
+    } else if (mode === 'signup' && !result.data.session) {
+      setMessage('Check your email to confirm your FleetGlance account.')
+    }
+    setLoading(false)
+  }
+
+  return <main className="auth-shell"><section className="auth-card"><div className="brand auth-brand"><span className="brand-mark">F</span><div><strong>FleetGlance</strong><small>Vehicle operations</small></div></div><div className="auth-copy"><p className="eyebrow">Fleet operations, simplified</p><h1>{mode === 'login' ? 'Welcome back.' : 'Set up your fleet.'}</h1><p>{mode === 'login' ? 'Sign in to see your vehicles, MOTs and compliance status.' : 'Create your FleetGlance account and keep every vehicle moving.'}</p></div><form className="auth-form" onSubmit={submit}><label htmlFor="auth-email">Work email</label><input id="auth-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.co.uk" required /><label htmlFor="auth-password">Password</label><input id="auth-password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 6 characters" minLength={6} required /><button className="primary-button auth-submit" type="submit" disabled={loading}>{loading ? 'Please wait…' : mode === 'login' ? 'Sign in to FleetGlance' : 'Create account'}</button>{message && <p className="auth-message" role="status">{message}</p>}</form><p className="auth-switch">{mode === 'login' ? 'New to FleetGlance?' : 'Already have an account?'} <button type="button" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage('') }}>{mode === 'login' ? 'Create an account' : 'Sign in'}</button></p></section></main>
+}
 
 type Vehicle = {
   registration: string
@@ -24,7 +61,19 @@ function Status({ value }: { value: string }) {
 }
 
 export default function Page() {
+  const [user, setUser] = useState<User | null>(null)
+  const [authLoading, setAuthLoading] = useState(true)
   const [vehicles, setVehicles] = useState(initialVehicles)
+
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getUser().then(({ data }) => {
+      setUser(data.user)
+      setAuthLoading(false)
+    })
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null))
+    return () => listener.subscription.unsubscribe()
+  }, [])
   const [plate, setPlate] = useState('')
   const [bulkPlates, setBulkPlates] = useState('')
   const [bulkOpen, setBulkOpen] = useState(false)
@@ -38,6 +87,9 @@ export default function Page() {
     setPlate('')
     setNotice(`${registration} added to your fleet`)
   }
+
+  if (authLoading) return <main className="auth-shell"><div className="auth-loading">Loading FleetGlance…</div></main>
+  if (!user) return <AuthScreen />
 
   function addBulkVehicles(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
