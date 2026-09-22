@@ -89,6 +89,14 @@ export default function Page() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
+    const authCode = params.get('code')
+    if (authCode && window.location.pathname === '/') {
+      const callbackUrl = new URL('/auth/callback', window.location.origin)
+      callbackUrl.searchParams.set('code', authCode)
+      callbackUrl.searchParams.set('next', '/auth/login')
+      window.location.replace(callbackUrl.toString())
+      return
+    }
     const sessionId = params.get('session_id')
     if (!sessionId || params.get('checkout') !== 'success') {
       setAuthLoading(false)
