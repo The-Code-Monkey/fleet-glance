@@ -11,7 +11,7 @@ function MarketingHome({ onLaunch }: { onLaunch: () => void }) {
     <main className="marketing-shell">
       <nav className="marketing-nav" aria-label="Main navigation">
         <a className="marketing-brand" href="#top"><span className="brand-mark">F</span><span><strong>FleetGlance</strong><small>Vehicle operations</small></span></a>
-        <div className="marketing-links"><a href="#how-it-works" onClick={(event) => { event.preventDefault(); document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' }) }}>How it works</a><a href="#features" onClick={(event) => { event.preventDefault(); document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' }) }}>Features</a><a href="#pricing" onClick={(event) => { event.preventDefault(); document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' }) }}>Pricing</a></div>
+        <div className="marketing-links"><a href="#how-it-works">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a></div>
         <div className="marketing-nav-actions"><a className="text-button" href="/auth/login">Sign in</a><a className="lime-button" href="/auth/signup">Start tracking</a></div>
       </nav>
 
