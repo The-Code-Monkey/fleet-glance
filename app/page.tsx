@@ -4,6 +4,26 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
+import { startFleetGlanceCheckout } from '@/app/actions/stripe'
+
+function PaymentWall({ onContinue }: { onContinue: () => void }) {
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  async function checkout() {
+    setLoading(true)
+    setError('')
+    try {
+      const url = await startFleetGlanceCheckout()
+      window.location.assign(url)
+    } catch {
+      setError('Checkout is temporarily unavailable. Please try again.')
+      setLoading(false)
+    }
+  }
+
+  return <main className="auth-shell"><section className="auth-card paywall-card"><div className="brand auth-brand"><span className="brand-mark">F</span><div><strong>FleetGlance</strong><small>Vehicle operations</small></div></div><div className="auth-copy"><p className="eyebrow">Fleet compliance, without the chase</p><h1>Know what needs attention.</h1><p>Get one clear view of your vehicles, MOT dates, tax status and recalls.</p></div><div className="plan-card"><div><strong>FleetGlance access</strong><p>Everything you need to stay ahead of compliance.</p></div><strong className="plan-price">£29 <small>one-time access</small></strong></div><button className="primary-button auth-submit" type="button" onClick={checkout} disabled={loading}>{loading ? 'Opening secure checkout…' : 'Get started for £29'}</button>{error && <p className="auth-message" role="alert">{error}</p>}<p className="paywall-note">Secure payment powered by Stripe. Already paid? <button type="button" onClick={onContinue}>Sign in</button></p></section></main>
+}
 
 function AuthScreen() {
   const supabase = createClient()
@@ -63,9 +83,23 @@ function Status({ value }: { value: string }) {
 export default function Page() {
   const [user, setUser] = useState<User | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
+  const [hasPaid, setHasPaid] = useState(false)
   const [vehicles, setVehicles] = useState(initialVehicles)
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const sessionId = params.get('session_id')
+    if (!sessionId || params.get('checkout') !== 'success') {
+      setAuthLoading(false)
+      return
+    }
+    fetch(`/api/checkout/verify?session_id=${encodeURIComponent(sessionId)}`)
+      .then((response) => response.json())
+      .then(({ paid }) => {
+        setHasPaid(Boolean(paid))
+        setAuthLoading(false)
+      })
+      .catch(() => setAuthLoading(false))
     const supabase = createClient()
     supabase.auth.getUser().then(({ data }) => {
       setUser(data.user)
@@ -89,6 +123,7 @@ export default function Page() {
   }
 
   if (authLoading) return <main className="auth-shell"><div className="auth-loading">Loading FleetGlance…</div></main>
+  if (!hasPaid) return <PaymentWall onContinue={() => setHasPaid(true)} />
   if (!user) return <AuthScreen />
 
   function addBulkVehicles(event: React.FormEvent<HTMLFormElement>) {

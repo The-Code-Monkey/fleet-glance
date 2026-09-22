@@ -20,7 +20,7 @@ export async function startFleetGlanceCheckout() {
         product_data: { name: product.name, description: product.description },
       },
     }],
-    success_url: `${origin}/?checkout=success`,
+    success_url: `${origin}/?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/?checkout=cancelled`,
     billing_address_collection: 'required',
     integration_identifier: `fleetglance_${Math.random().toString(36).slice(2, 10)}`,
