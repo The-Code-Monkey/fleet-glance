@@ -1,0 +1,36 @@
+'use client'
+
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { createClient } from '@/lib/supabase/client'
+
+export function AuthForm({ mode, initialEmail = '' }: { mode: 'login' | 'signup'; initialEmail?: string }) {
+  const supabase = createClient()
+  const [email, setEmail] = useState(initialEmail)
+  const [password, setPassword] = useState('')
+  const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setLoading(true)
+    setMessage('')
+    const result = mode === 'login'
+      ? await supabase.auth.signInWithPassword({ email, password })
+      : await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ?? `${window.location.origin}/auth/callback` },
+        })
+    if (result.error) {
+      setMessage(result.error.message.toLowerCase().includes('confirm') ? 'Check your email to confirm your account.' : 'Invalid email or password.')
+    } else if (mode === 'signup' && !result.data.session) {
+      setMessage('Check your email to confirm your FleetGlance account.')
+    } else if (mode === 'login') {
+      window.location.assign('/')
+    }
+    setLoading(false)
+  }
+
+  return <main className="auth-shell"><section className="auth-card"><a className="brand auth-brand" href="/"><span className="brand-mark">F</span><div><strong>FleetGlance</strong><small>Vehicle operations</small></div></a><div className="auth-copy"><p className="eyebrow">Fleet operations, simplified</p><h1>{mode === 'login' ? 'Welcome back.' : 'Set up your fleet.'}</h1><p>{mode === 'login' ? 'Sign in to see your vehicles, MOTs and compliance status.' : 'Create your FleetGlance account and keep every vehicle moving.'}</p></div><form className="auth-form" onSubmit={submit}><label htmlFor="auth-email">Work email</label><input id="auth-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.co.uk" required /><label htmlFor="auth-password">Password</label><input id="auth-password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 6 characters" minLength={6} required /><button className="primary-button auth-submit" type="submit" disabled={loading}>{loading ? 'Please wait…' : mode === 'login' ? 'Sign in to FleetGlance' : 'Create account'}</button>{message && <p className="auth-message" role="status">{message}</p>}</form><p className="auth-switch">{mode === 'login' ? 'New to FleetGlance?' : 'Already have an account?'} <a href={mode === 'login' ? '/auth/signup' : '/auth/login'}>{mode === 'login' ? 'Create an account' : 'Sign in'}</a></p></section></main>
+}

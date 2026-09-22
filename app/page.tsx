@@ -6,13 +6,13 @@ import type { AuthChangeEvent, Session, User } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
 import { startFleetGlanceCheckout } from '@/app/actions/stripe'
 
-function MarketingHome({ onLaunch, onSignIn }: { onLaunch: () => void; onSignIn: () => void }) {
+function MarketingHome({ onLaunch }: { onLaunch: () => void }) {
   return (
     <main className="marketing-shell">
       <nav className="marketing-nav" aria-label="Main navigation">
         <a className="marketing-brand" href="#top"><span className="brand-mark">F</span><span><strong>FleetGlance</strong><small>Vehicle operations</small></span></a>
         <div className="marketing-links"><a href="#how-it-works">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a></div>
-        <div className="marketing-nav-actions"><button className="text-button" type="button" onClick={onSignIn}>Sign in</button><button className="lime-button" type="button" onClick={onLaunch}>Start tracking</button></div>
+        <div className="marketing-nav-actions"><a className="text-button" href="/auth/login">Sign in</a><button className="lime-button" type="button" onClick={onLaunch}>Start tracking</button></div>
       </nav>
 
       <section className="marketing-hero" id="top">
@@ -54,40 +54,6 @@ function PaymentWall({ onContinue }: { onContinue: () => void }) {
   }
 
   return <main className="auth-shell"><section className="auth-card paywall-card"><div className="brand auth-brand"><span className="brand-mark">F</span><div><strong>FleetGlance</strong><small>Vehicle operations</small></div></div><div className="auth-copy"><p className="eyebrow">Fleet compliance, without the chase</p><h1>Know what needs attention.</h1><p>Choose the plan that fits your fleet, then create your account.</p></div><div className="billing-toggle" role="group" aria-label="Billing cycle"><button type="button" className={billing === 'monthly' ? 'selected' : ''} onClick={() => setBilling('monthly')}>Monthly</button><button type="button" className={billing === 'yearly' ? 'selected' : ''} onClick={() => setBilling('yearly')}>Yearly <small>5% off</small></button></div><div className="tier-grid"><button type="button" className={`tier-option ${plan === 'standard' ? 'selected' : ''}`} onClick={() => setPlan('standard')}><strong>Standard</strong><span>Email alerts &amp; core tracking</span><b>£{billing === 'monthly' ? '5.00' : '57.00'}<small> / {billing === 'monthly' ? 'month' : 'year'}</small></b></button><button type="button" className={`tier-option ${plan === 'pro' ? 'selected' : ''}`} onClick={() => setPlan('pro')}><strong>Pro</strong><span>SMS, multiple users &amp; documents</span><b>£{billing === 'monthly' ? '12.00' : '136.80'}<small> / {billing === 'monthly' ? 'month' : 'year'}</small></b></button></div><button className="enterprise-card" type="button" onClick={() => window.location.href = 'mailto:hello@fleetglance.co.uk?subject=Enterprise%20FleetGlance%20quote'}><span><strong>Enterprise</strong><small>Everything in Pro, plus direct API access, bulk CSV scheduling, custom reporting and a dedicated account manager.</small></span><span className="enterprise-link">Contact us for a tailored quote <b>→</b></span></button><label className="vehicle-count" htmlFor="vehicle-count">How many vehicles? <input id="vehicle-count" type="number" min={1} value={vehicleCount} onChange={(event) => setVehicleCount(Math.max(1, Number(event.target.value) || 1))} /></label><div className="plan-card"><div><strong>{plan === 'standard' ? 'Standard' : 'Pro'} plan</strong><p>{extraVehicles ? `Includes ${extraVehicles} additional vehicle${extraVehicles === 1 ? '' : 's'}` : 'Base price includes 1–5 vehicles'}</p></div><strong className="plan-price">£{total.toFixed(2)} <small>per {billing === 'monthly' ? 'month' : 'year'}</small></strong></div><button className="primary-button auth-submit" type="button" onClick={checkout} disabled={loading}>{loading ? 'Opening secure checkout…' : `Continue for £${total.toFixed(2)}`}</button>{error && <p className="auth-message" role="alert">{error}</p>}<p className="paywall-note">Secure payment powered by Stripe. Already paid? <button type="button" onClick={onContinue}>Sign in</button></p></section></main>
-}
-
-function AuthScreen({ initialEmail = '', paidSignup = false }: { initialEmail?: string; paidSignup?: boolean }) {
-  const supabase = createClient()
-  const [mode, setMode] = useState<'login' | 'signup'>(paidSignup ? 'signup' : 'login')
-  const [email, setEmail] = useState(initialEmail)
-  const [password, setPassword] = useState('')
-  const [message, setMessage] = useState('')
-  const [loading, setLoading] = useState(false)
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setLoading(true)
-    setMessage('')
-
-    const result = mode === 'login'
-      ? await supabase.auth.signInWithPassword({ email, password })
-      : await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ?? `${window.location.origin}/auth/callback`,
-          },
-        })
-
-    if (result.error) {
-      setMessage(result.error.message.toLowerCase().includes('confirm') ? 'Check your email to confirm your account.' : 'Invalid email or password.')
-    } else if (mode === 'signup' && !result.data.session) {
-      setMessage('Check your email to confirm your FleetGlance account.')
-    }
-    setLoading(false)
-  }
-
-  return <main className="auth-shell"><section className="auth-card"><div className="brand auth-brand"><span className="brand-mark">F</span><div><strong>FleetGlance</strong><small>Vehicle operations</small></div></div><div className="auth-copy"><p className="eyebrow">Fleet operations, simplified</p><h1>{mode === 'login' ? 'Welcome back.' : 'Set up your fleet.'}</h1><p>{mode === 'login' ? 'Sign in to see your vehicles, MOTs and compliance status.' : 'Create your FleetGlance account and keep every vehicle moving.'}</p></div><form className="auth-form" onSubmit={submit}><label htmlFor="auth-email">Work email</label><input id="auth-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.co.uk" required /><label htmlFor="auth-password">Password</label><input id="auth-password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 6 characters" minLength={6} required /><button className="primary-button auth-submit" type="submit" disabled={loading}>{loading ? 'Please wait…' : mode === 'login' ? 'Sign in to FleetGlance' : 'Create account'}</button>{message && <p className="auth-message" role="status">{message}</p>}</form><p className="auth-switch">{mode === 'login' ? 'New to FleetGlance?' : 'Already have an account?'} <button type="button" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage('') }}>{mode === 'login' ? 'Create an account' : 'Sign in'}</button></p></section></main>
 }
 
 type Vehicle = {
@@ -134,6 +100,7 @@ export default function Page() {
         setHasPaid(Boolean(paid))
         setCheckoutEmail(email ?? '')
         setCheckoutCompleted(Boolean(paid))
+        if (paid) window.location.assign(`/auth/signup${email ? `?email=${encodeURIComponent(email)}` : ''}`)
         setAuthLoading(false)
       })
       .catch(() => setAuthLoading(false))
@@ -159,11 +126,10 @@ export default function Page() {
     setNotice(`${registration} added to your fleet`)
   }
 
-  if (showMarketing) return <MarketingHome onLaunch={() => setShowMarketing(false)} onSignIn={() => { setShowMarketing(false); setShowLogin(true) }} />
+  if (showMarketing) return <MarketingHome onLaunch={() => setShowMarketing(false)} />
   if (authLoading) return <main className="auth-shell"><div className="auth-loading">Loading FleetGlance…</div></main>
-  if (showLogin && !user) return <AuthScreen />
-  if (!hasPaid) return <PaymentWall onContinue={() => setHasPaid(true)} />
-  if (!user) return <AuthScreen initialEmail={checkoutEmail} paidSignup={checkoutCompleted} />
+  if (!hasPaid) return <PaymentWall onContinue={() => { window.location.href = '/auth/signup' }} />
+  if (!user) return <main className="auth-shell"><div className="auth-loading">Redirecting to account setup…</div></main>
 
   function addBulkVehicles(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
