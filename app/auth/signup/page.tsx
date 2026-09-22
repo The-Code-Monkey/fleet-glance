@@ -1,6 +1,7 @@
-import { AuthForm } from '@/components/auth-form'
+'use client'
 
-export default async function SignupPage({ searchParams }: { searchParams: Promise<{ email?: string }> }) {
-  const params = await searchParams
-  return <AuthForm mode="signup" initialEmail={params.email ?? ''} />
+import { SignupPaymentForm } from '@/components/signup-payment-form'
+
+export default function SignupPage() {
+  return <SignupPaymentForm />
 }
