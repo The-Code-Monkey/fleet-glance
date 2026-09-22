@@ -98,6 +98,16 @@ nav a span { font-size: 1rem; width: 16px; }
 .auth-submit:hover { background: #c9e957; }
 .marketing-nav .marketing-brand:hover, .marketing-footer .marketing-brand:hover { background: transparent; color: inherit; }
 
+/* Keep plan details readable at every width. */
+.plan-card { align-items: flex-start; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) auto; padding: 20px; }
+.plan-card > div:first-child { min-width: 0; }
+.plan-card strong { display: block; font-size: 1rem; line-height: 1.25; }
+.plan-card p { font-size: .78rem; line-height: 1.5; margin: 6px 0 0; max-width: 280px; }
+.plan-price { align-self: center; min-width: 92px; text-align: right; }
+.plan-price strong { font: 600 1.35rem 'DM Mono'; white-space: nowrap; }
+.plan-price small { display: block; font-size: .68rem; margin-top: 3px; }
+@media (max-width: 560px) { .plan-card { grid-template-columns: 1fr; gap: 10px; }.plan-price { text-align: left; }.plan-price strong { display: inline; margin-right: 5px; } }
+
 /* Marketing brochure */
 .marketing-shell { background: #f4f5f0; color: #182019; min-height: 100vh; overflow: hidden; }
 .marketing-nav { align-items: center; display: flex; justify-content: space-between; margin: 0 auto; max-width: 1280px; padding: 25px 34px; }
