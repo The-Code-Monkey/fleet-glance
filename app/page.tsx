@@ -6,13 +6,13 @@ import type { AuthChangeEvent, Session, User } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
 import { startFleetGlanceCheckout } from '@/app/actions/stripe'
 
-function MarketingHome({ onLaunch }: { onLaunch: () => void }) {
+function MarketingHome({ onLaunch, onSignIn }: { onLaunch: () => void; onSignIn: () => void }) {
   return (
     <main className="marketing-shell">
       <nav className="marketing-nav" aria-label="Main navigation">
         <a className="marketing-brand" href="#top"><span className="brand-mark">F</span><span><strong>FleetGlance</strong><small>Vehicle operations</small></span></a>
         <div className="marketing-links"><a href="#how-it-works">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a></div>
-        <div className="marketing-nav-actions"><button className="text-button" type="button" onClick={onLaunch}>Sign in</button><button className="lime-button" type="button" onClick={onLaunch}>Start tracking</button></div>
+        <div className="marketing-nav-actions"><button className="text-button" type="button" onClick={onSignIn}>Sign in</button><button className="lime-button" type="button" onClick={onLaunch}>Start tracking</button></div>
       </nav>
 
       <section className="marketing-hero" id="top">
@@ -113,6 +113,7 @@ function Status({ value }: { value: string }) {
 
 export default function Page() {
   const [showMarketing, setShowMarketing] = useState(true)
+  const [showLogin, setShowLogin] = useState(false)
   const [user, setUser] = useState<User | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
   const [hasPaid, setHasPaid] = useState(false)
@@ -158,8 +159,9 @@ export default function Page() {
     setNotice(`${registration} added to your fleet`)
   }
 
-  if (showMarketing) return <MarketingHome onLaunch={() => setShowMarketing(false)} />
+  if (showMarketing) return <MarketingHome onLaunch={() => setShowMarketing(false)} onSignIn={() => { setShowMarketing(false); setShowLogin(true) }} />
   if (authLoading) return <main className="auth-shell"><div className="auth-loading">Loading FleetGlance…</div></main>
+  if (showLogin && !user) return <AuthScreen />
   if (!hasPaid) return <PaymentWall onContinue={() => setHasPaid(true)} />
   if (!user) return <AuthScreen initialEmail={checkoutEmail} paidSignup={checkoutCompleted} />
 
