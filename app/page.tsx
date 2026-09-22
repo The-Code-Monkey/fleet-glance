@@ -9,12 +9,20 @@ import { startFleetGlanceCheckout } from '@/app/actions/stripe'
 function PaymentWall({ onContinue }: { onContinue: () => void }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [plan, setPlan] = useState<'standard' | 'pro'>('standard')
+  const [billing, setBilling] = useState<'monthly' | 'yearly'>('monthly')
+  const [vehicleCount, setVehicleCount] = useState(5)
+
+  const extraVehicles = Math.max(0, vehicleCount - 5)
+  const base = plan === 'standard' ? (billing === 'monthly' ? 5 : 57) : (billing === 'monthly' ? 12 : 136.8)
+  const extra = plan === 'standard' ? 2 : 4
+  const total = base + extraVehicles * extra * (billing === 'yearly' ? 11.4 : 1)
 
   async function checkout() {
     setLoading(true)
     setError('')
     try {
-      const url = await startFleetGlanceCheckout()
+      const url = await startFleetGlanceCheckout(plan, billing, vehicleCount)
       window.location.assign(url)
     } catch {
       setError('Checkout is temporarily unavailable. Please try again.')
@@ -22,7 +30,7 @@ function PaymentWall({ onContinue }: { onContinue: () => void }) {
     }
   }
 
-  return <main className="auth-shell"><section className="auth-card paywall-card"><div className="brand auth-brand"><span className="brand-mark">F</span><div><strong>FleetGlance</strong><small>Vehicle operations</small></div></div><div className="auth-copy"><p className="eyebrow">Fleet compliance, without the chase</p><h1>Know what needs attention.</h1><p>Get one clear view of your vehicles, MOT dates, tax status and recalls.</p></div><div className="plan-card"><div><strong>FleetGlance access</strong><p>Everything you need to stay ahead of compliance.</p></div><strong className="plan-price">£29 <small>one-time access</small></strong></div><button className="primary-button auth-submit" type="button" onClick={checkout} disabled={loading}>{loading ? 'Opening secure checkout…' : 'Get started for £29'}</button>{error && <p className="auth-message" role="alert">{error}</p>}<p className="paywall-note">Secure payment powered by Stripe. Already paid? <button type="button" onClick={onContinue}>Sign in</button></p></section></main>
+  return <main className="auth-shell"><section className="auth-card paywall-card"><div className="brand auth-brand"><span className="brand-mark">F</span><div><strong>FleetGlance</strong><small>Vehicle operations</small></div></div><div className="auth-copy"><p className="eyebrow">Fleet compliance, without the chase</p><h1>Know what needs attention.</h1><p>Choose the plan that fits your fleet, then create your account.</p></div><div className="billing-toggle" role="group" aria-label="Billing cycle"><button type="button" className={billing === 'monthly' ? 'selected' : ''} onClick={() => setBilling('monthly')}>Monthly</button><button type="button" className={billing === 'yearly' ? 'selected' : ''} onClick={() => setBilling('yearly')}>Yearly <small>5% off</small></button></div><div className="tier-grid"><button type="button" className={`tier-option ${plan === 'standard' ? 'selected' : ''}`} onClick={() => setPlan('standard')}><strong>Standard</strong><span>Email alerts &amp; core tracking</span><b>£{billing === 'monthly' ? '5.00' : '57.00'}<small> / {billing === 'monthly' ? 'month' : 'year'}</small></b></button><button type="button" className={`tier-option ${plan === 'pro' ? 'selected' : ''}`} onClick={() => setPlan('pro')}><strong>Pro</strong><span>SMS, multiple users &amp; documents</span><b>£{billing === 'monthly' ? '12.00' : '136.80'}<small> / {billing === 'monthly' ? 'month' : 'year'}</small></b></button></div><label className="vehicle-count" htmlFor="vehicle-count">How many vehicles? <input id="vehicle-count" type="number" min={1} value={vehicleCount} onChange={(event) => setVehicleCount(Math.max(1, Number(event.target.value) || 1))} /></label><div className="plan-card"><div><strong>{plan === 'standard' ? 'Standard' : 'Pro'} plan</strong><p>{extraVehicles ? `Includes ${extraVehicles} additional vehicle${extraVehicles === 1 ? '' : 's'}` : 'Base price includes 1–5 vehicles'}</p></div><strong className="plan-price">£{total.toFixed(2)} <small>per {billing === 'monthly' ? 'month' : 'year'}</small></strong></div><button className="primary-button auth-submit" type="button" onClick={checkout} disabled={loading}>{loading ? 'Opening secure checkout…' : `Continue for £${total.toFixed(2)}`}</button>{error && <p className="auth-message" role="alert">{error}</p>}<p className="paywall-note">Secure payment powered by Stripe. Already paid? <button type="button" onClick={onContinue}>Sign in</button></p></section></main>
 }
 
 function AuthScreen() {
