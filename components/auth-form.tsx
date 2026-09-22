@@ -29,7 +29,7 @@ export function AuthForm({ mode, initialEmail = '' }: { mode: 'login' | 'signup'
     } else if (mode === 'signup' && !result.data.session) {
       setMessage('Check your email to confirm your FleetGlance account.')
     } else if (mode === 'login') {
-      window.location.assign('/')
+      window.location.assign('/?dashboard=1')
     }
     setLoading(false)
   }

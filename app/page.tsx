@@ -78,7 +78,7 @@ function Status({ value }: { value: string }) {
 }
 
 export default function Page() {
-  const [showMarketing, setShowMarketing] = useState(true)
+  const [showMarketing, setShowMarketing] = useState(() => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('dashboard') !== '1')
   const [showLogin, setShowLogin] = useState(false)
   const [user, setUser] = useState<User | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
@@ -136,7 +136,7 @@ export default function Page() {
 
   if (showMarketing) return <MarketingHome onLaunch={() => setShowMarketing(false)} />
   if (authLoading) return <main className="auth-shell"><div className="auth-loading">Loading FleetGlance…</div></main>
-  if (!hasPaid) return <PaymentWall onContinue={() => { window.location.href = '/auth/signup' }} />
+  if (!hasPaid && !user) return <PaymentWall onContinue={() => { window.location.href = '/auth/signup' }} />
   if (!user) return <main className="auth-shell"><div className="auth-loading">Redirecting to account setup…</div></main>
 
   function addBulkVehicles(event: React.FormEvent<HTMLFormElement>) {
