@@ -15,12 +15,14 @@ export function AuthForm({ mode, initialEmail = '' }: { mode: 'login' | 'signup'
     event.preventDefault()
     setLoading(true)
     setMessage('')
+    const confirmationUrl = new URL('/auth/callback', window.location.origin)
+    confirmationUrl.searchParams.set('next', '/auth/login')
     const result = mode === 'login'
       ? await supabase.auth.signInWithPassword({ email, password })
       : await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ?? `${window.location.origin}/auth/callback` },
+          options: { emailRedirectTo: confirmationUrl.toString() },
         })
     if (result.error) {
       setMessage(result.error.message.toLowerCase().includes('confirm') ? 'Check your email to confirm your account.' : 'Invalid email or password.')
