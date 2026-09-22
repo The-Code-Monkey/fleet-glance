@@ -1,47 +1,76 @@
+'use client'
+
+import { useState } from 'react'
+
+type Vehicle = {
+  registration: string
+  vehicle: string
+  mot: 'Valid' | 'Due soon' | 'Expired'
+  motDate: string
+  tax: 'Valid' | 'Due soon' | 'Expired'
+  recalls: number
+}
+
+const initialVehicles: Vehicle[] = [
+  { registration: 'LK21 XPT', vehicle: 'Ford Transit Custom', mot: 'Valid', motDate: '14 Mar 2025', tax: 'Valid', recalls: 0 },
+  { registration: 'YR19 KDV', vehicle: 'Mercedes-Benz Sprinter', mot: 'Due soon', motDate: '08 Nov 2024', tax: 'Valid', recalls: 1 },
+  { registration: 'MA72 ROU', vehicle: 'Vauxhall Vivaro', mot: 'Valid', motDate: '22 Jan 2025', tax: 'Valid', recalls: 0 },
+  { registration: 'BD68 LHF', vehicle: 'Peugeot Boxer', mot: 'Expired', motDate: '30 Sep 2024', tax: 'Expired', recalls: 2 },
+]
+
+function Status({ value }: { value: string }) {
+  const tone = value === 'Valid' ? 'success' : value === 'Due soon' ? 'warning' : 'danger'
+  return <span data-status={tone}><i aria-hidden="true" />{value}</span>
+}
+
 export default function Page() {
+  const [vehicles, setVehicles] = useState(initialVehicles)
+  const [plate, setPlate] = useState('')
+  const [notice, setNotice] = useState('')
+
+  function addVehicle(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const registration = plate.trim().toUpperCase()
+    if (!registration) return
+    setVehicles((current) => [{ registration, vehicle: 'Vehicle lookup pending', mot: 'Valid', motDate: 'Checking…', tax: 'Valid', recalls: 0 }, ...current])
+    setPlate('')
+    setNotice(`${registration} added to your fleet`)
+  }
+
   return (
-    <main
-      style={{
-        colorScheme: 'light dark',
-        position: 'relative',
-        display: 'flex',
-        minHeight: '100vh',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: 'light-dark(#fff, #000)',
-        color: 'light-dark(#000, #fff)',
-      }}
-    >
-      <svg
-        aria-hidden="true"
-        style={{ width: 80, height: 80 }}
-        width={80}
-        height={80}
-        fill="none"
-        viewBox="0 0 20 20"
-        xmlns="http://www.w3.org/2000/svg"
-        stroke="currentColor"
-        strokeWidth="0.5"
-      >
-        <path
-          d="M14.2 14.2H17V6.9375C17 4.76288 15.2371 3 13.0625 3H5.8V5.8M14.2 14.2V7.79063L7.79062 14.2H14.2ZM14.2 14.2V17H6.9375C4.76288 17 3 15.2371 3 13.0625V5.8H5.8M5.8 5.8V12.2313L12.2313 5.8H5.8Z"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <p
-        style={{
-          position: 'absolute',
-          left: '50%',
-          top: 'calc(50% + 56px)',
-          transform: 'translateX(-50%)',
-          whiteSpace: 'nowrap',
-          fontSize: '14px',
-          fontWeight: 500,
-          color: 'light-dark(#71717a, #a1a1aa)',
-        }}
-      >
-        Your v0 generation will show here.
-      </p>
-    </main>
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="brand"><span className="brand-mark">F</span><div><strong>Fleetline</strong><small>Vehicle operations</small></div></div>
+        <nav aria-label="Primary navigation">
+          <a className="active" href="#dashboard"><span aria-hidden="true">◈</span>Dashboard</a>
+          <a href="#add-vehicle"><span aria-hidden="true">＋</span>Add vehicle</a>
+          <a href="#settings"><span aria-hidden="true">⚙</span>Settings</a>
+        </nav>
+        <div className="sidebar-footer"><span className="status-dot" />DVSA connection active<br /><small>Last synced 4 min ago</small></div>
+      </aside>
+
+      <main className="main-content" id="dashboard">
+        <header className="topbar"><div><p className="eyebrow">Tuesday, 22 October 2024</p><h1>Good morning, Rowan.</h1></div><div className="profile"><span className="avatar">RC</span><span><strong>Rowan & Co.</strong><small>Fleet manager</small></span><span aria-hidden="true">⌄</span></div></header>
+
+        <section className="intro"><div><p className="eyebrow">Fleet overview</p><h2>Keep every vehicle moving.</h2><p>Monitor your fleet&apos;s compliance, MOTs and recalls from one place.</p></div><a className="primary-button" href="#add-vehicle">＋ Add vehicle</a></section>
+
+        <section className="stats" aria-label="Fleet summary">
+          <article><span className="stat-label">Total vehicles</span><strong>{vehicles.length}</strong><small><b>+1</b> this month</small></article>
+          <article><span className="stat-label">MOT compliant</span><strong>{vehicles.filter((v) => v.mot === 'Valid').length}<em>/{vehicles.length}</em></strong><small className="good">● 75% of fleet</small></article>
+          <article><span className="stat-label">Needs attention</span><strong>{vehicles.filter((v) => v.mot !== 'Valid' || v.tax !== 'Valid' || v.recalls > 0).length}</strong><small className="alert">● Review items below</small></article>
+          <article><span className="stat-label">Open recalls</span><strong>{vehicles.reduce((sum, v) => sum + v.recalls, 0)}</strong><small className="alert">● Across 2 vehicles</small></article>
+        </section>
+
+        <section className="fleet-section"><div className="section-heading"><div><h2>Your fleet</h2><p>Live compliance status for all registered vehicles.</p></div><button className="secondary-button" type="button" onClick={() => setNotice('Fleet data is up to date')}>↻ Refresh data</button></div>
+          {notice && <p className="notice" role="status">{notice}</p>}
+          <div className="table-wrap"><table><thead><tr><th>Registration</th><th>Make &amp; model</th><th>MOT status</th><th>Tax status</th><th>Recalls</th><th aria-label="Actions" /></tr></thead><tbody>{vehicles.map((vehicle) => <tr key={vehicle.registration}><td><strong className="plate">{vehicle.registration}</strong></td><td>{vehicle.vehicle}</td><td><Status value={vehicle.mot} /><small>{vehicle.motDate}</small></td><td><Status value={vehicle.tax} /></td><td><span className={vehicle.recalls ? 'recall-count' : 'recall-clear'}>{vehicle.recalls ? `${vehicle.recalls} open` : 'None'}</span></td><td><button className="row-action" type="button" aria-label={`Open ${vehicle.registration}`}>•••</button></td></tr>)}</tbody></table></div>
+        </section>
+
+        <section className="add-section" id="add-vehicle"><div><p className="eyebrow">New vehicle</p><h2>Add to your fleet</h2><p>Enter a registration to check its DVSA record.</p></div><form onSubmit={addVehicle}><label htmlFor="registration">Vehicle registration</label><div className="form-row"><input id="registration" name="registration" value={plate} onChange={(event) => setPlate(event.target.value)} placeholder="e.g. LK21 XPT" /><button className="primary-button" type="submit">Check &amp; add vehicle</button></div></form></section>
+      </main>
+    </div>
   )
 }
+
+export { initialVehicles }
+
