@@ -105,6 +105,7 @@ nav a span { font-size: 1rem; width: 16px; }
 .plan-card p { font-size: .78rem; line-height: 1.5; margin: 6px 0 0; max-width: 280px; }
 .plan-price { align-self: center; min-width: 92px; text-align: right; }
 .plan-price strong { font: 600 1.35rem 'DM Mono'; white-space: nowrap; }
+.tier-option b .price-label { color: #758070; display: block; font: 500 .62rem 'DM Sans'; letter-spacing: .04em; margin-bottom: 3px; text-transform: uppercase; }
 .plan-price small { display: block; font-size: .68rem; margin-top: 3px; }
 @media (max-width: 560px) { .plan-card { grid-template-columns: 1fr; gap: 10px; }.plan-price { text-align: left; }.plan-price strong { display: inline; margin-right: 5px; } }
 
