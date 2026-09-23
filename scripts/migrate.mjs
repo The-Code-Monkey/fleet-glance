@@ -38,7 +38,7 @@ function deriveFromPublicUrl(projectUrl) {
   }
   const host = process.env.SUPABASE_DB_HOST
   if (host) {
-    return `postgresql://postgres.${match[1]}:${encodeURIComponent(password)}@${host}:5432/postgres?sslmode=require`
+    return `postgresql://postgres.${match[1]}:${encodeURIComponent(password)}@${host}:5432/postgres?uselibpqcompat=true&sslmode=require`
   }
   console.error('Set SUPABASE_DB_HOST (e.g. the pooler host from Settings > Connect, like aws-1-eu-west-1.pooler.supabase.com) in .env.local so migrations can reach the IPv4 Supavisor session pooler.')
   process.exit(1)
