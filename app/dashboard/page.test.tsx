@@ -11,7 +11,7 @@ vi.mock('@/lib/fleet-data', () => ({ loadFleetData: loadFleetDataMock }))
 vi.mock('next/navigation', () => ({ redirect: redirectMock }))
 vi.mock('@/app/components/dashboard', () => ({ default: DashboardMock }))
 
-const sampleFleet = { accountId: 'acct-1', accountName: 'Rowan & Co.', greetingName: 'Rowan', accountInitial: 'RC', date: 'Tuesday, 22 October 2024', heading: 'Good morning, Rowan.', vehicles: [] }
+const sampleFleet = { accountId: 'acct-1', accountName: 'Rowan & Co.', greetingName: 'Rowan', accountInitial: 'RC', date: 'Tuesday, 22 October 2024', heading: 'Good morning, Rowan.', accountHasName: true, cancelled: false, vehicles: [] }
 
 describe('DashboardPage', () => {
   beforeEach(() => {
@@ -35,5 +35,13 @@ describe('DashboardPage', () => {
     expect(loadFleetDataMock).toHaveBeenCalledWith(supabaseMock, 'user-1')
     expect(element.type).toBe(DashboardMock)
     expect(element.props).toEqual({ fleet: sampleFleet })
+  })
+
+  it('redirects to settings when the account has no name', async () => {
+    supabaseMock.auth.getUser.mockResolvedValue({ data: { user: { id: 'user-1' } } })
+    loadFleetDataMock.mockResolvedValue({ ...sampleFleet, accountHasName: false })
+    await expect(DashboardPage()).rejects.toThrow('NEXT_REDIRECT')
+    expect(redirectMock).toHaveBeenCalledWith('/dashboard/settings')
+    expect(DashboardMock).not.toHaveBeenCalled()
   })
 })

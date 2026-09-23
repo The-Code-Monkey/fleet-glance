@@ -78,6 +78,8 @@ describe('loadFleetData', () => {
     expect(fleet.accountName).toBe('Rowan & Co.')
     expect(fleet.greetingName).toBe('Rowan')
     expect(fleet.accountInitial).toBe('RC')
+    expect(fleet.accountHasName).toBe(true)
+    expect(fleet.cancelled).toBe(false)
     expect(fleet.heading).toMatch(/^Good (morning|afternoon|evening), Rowan\.$/)
     expect(fleet.vehicles[0]).toMatchObject({ registration: 'LK21 XPT', vehicle: 'Ford Transit Custom', recalls: 1 })
     expect(fleet.vehicles[1]).toMatchObject({ registration: 'YR19 KDV', vehicle: 'Vehicle lookup pending' })

@@ -44,13 +44,33 @@ export async function linkStripeAccount(userId: string, sessionId: string) {
   const stripe = new Stripe(secretKey)
   const session = await stripe.checkout.sessions.retrieve(sessionId)
   if (session.payment_status !== 'paid') return { ok: false, error: 'Payment is not complete' }
+
   const customerId = typeof session.customer === 'string' ? session.customer : session.customer?.id ?? null
-  if (!customerId) return { ok: false, error: 'Checkout has no Stripe customer' }
+  const email = session.customer_details?.email ?? session.customer_email ?? null
+
+  // Checkout creates the Stripe customer up front, so the id can always be
+  // recovered by email even when the session payload omits it.
+  let resolvedCustomerId = customerId
+  if (!resolvedCustomerId && email) {
+    const { data: customers } = await stripe.customers.list({ email, limit: 1 })
+    resolvedCustomerId = customers[0]?.id ?? null
+  }
+  if (!resolvedCustomerId) return { ok: false, error: 'Checkout has no Stripe customer' }
 
   const plan: Plan = session.metadata?.plan === 'pro' ? 'pro' : 'standard'
   const admin = createAdminClient()
-  const { data: profile } = await admin.from('profiles').select('account_id').eq('id', userId).single()
-  if (!profile) return { ok: false, error: 'Account does not exist' }
-  const { error } = await admin.from('accounts').update({ stripe_customer_id: customerId, account_type: plan }).eq('id', profile.account_id)
-  return { ok: !error, error: error?.message }
+
+  // The profile and account are created by an AFTER INSERT trigger on
+  // auth.users; usually present by the time the client returns from signUp,
+  // but retry briefly to absorb trigger lag.
+  let profile: { account_id: string } | null = null
+  for (let attempt = 0; attempt < 4 && !profile; attempt += 1) {
+    const { data } = await admin.from('profiles').select('account_id').eq('id', userId).single()
+    if (data) profile = data
+    else if (attempt < 3) await new Promise(timeout => setTimeout(timeout, 400))
+  }
+  if (!profile) return { ok: false, error: 'Account does not exist yet' }
+
+  const { error } = await admin.from('accounts').update({ stripe_customer_id: resolvedCustomerId, account_type: plan }).eq('id', profile.account_id)
+  return error ? { ok: !error, error: error?.message } : { ok: true }
 }

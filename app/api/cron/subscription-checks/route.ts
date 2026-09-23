@@ -45,7 +45,7 @@ export async function GET(request: Request) {
 
 async function loadPaidAccounts(): Promise<Account[]> {
   const admin = createAdminClient()
-  const { data: accounts } = await admin.from('accounts').select('id, account_type, stripe_customer_id').neq('stripe_customer_id', null)
+  const { data: accounts } = await admin.from('accounts').select('id, account_type, stripe_customer_id').neq('stripe_customer_id', null).is('cancelled_at', null)
   if (!accounts?.length) return []
 
   const { data: owners } = await admin

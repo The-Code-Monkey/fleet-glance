@@ -47,7 +47,7 @@ describe('/api/cron/subscription-checks', () => {
   function setUpPaidAccount() {
     process.env.STRIPE_SECRET_KEY = 'sk_test_123'
     process.env.RESEND_API_KEY = 're_key'
-    accountsSelectMock.mockReturnValue({ neq: vi.fn().mockResolvedValue({ data: accounts }) })
+    accountsSelectMock.mockReturnValue({ neq: vi.fn().mockReturnValue({ is: vi.fn().mockResolvedValue({ data: accounts }) }) })
     profilesSelectMock.mockReturnValue({ in: vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ data: owners }) }) })
   }
 
@@ -124,7 +124,7 @@ describe('/api/cron/subscription-checks', () => {
   it('skips accounts without a stripe customer id', async () => {
     process.env.STRIPE_SECRET_KEY = 'sk_test_123'
     process.env.RESEND_API_KEY = 're_key'
-    accountsSelectMock.mockReturnValue({ neq: vi.fn().mockResolvedValue({ data: [] }) })
+    accountsSelectMock.mockReturnValue({ neq: vi.fn().mockReturnValue({ is: vi.fn().mockResolvedValue({ data: [] }) }) })
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
 
@@ -132,5 +132,20 @@ describe('/api/cron/subscription-checks', () => {
     expect(response.status).toBe(200)
     await expect(response.json()).resolves.toEqual({ checked: 0, affected: 0, sent: 0 })
     expect(subscriptionsListMock).not.toHaveBeenCalled()
+  })
+
+  it('excludes cancelled accounts from the scan', async () => {
+    process.env.STRIPE_SECRET_KEY = 'sk_test_123'
+    process.env.RESEND_API_KEY = 're_key'
+    const isMock = vi.fn().mockResolvedValue({ data: [] })
+    accountsSelectMock.mockReturnValue({ neq: vi.fn().mockReturnValue({ is: isMock }) })
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+
+    const response = await GET(new Request('http://localhost/api/cron/subscription-checks'))
+    expect(response.status).toBe(200)
+    await expect(response.json()).resolves.toEqual({ checked: 0, affected: 0, sent: 0 })
+    expect(accountsSelectMock).toHaveBeenCalledWith('id, account_type, stripe_customer_id')
+    expect(isMock).toHaveBeenCalledWith('cancelled_at', null)
   })
 })

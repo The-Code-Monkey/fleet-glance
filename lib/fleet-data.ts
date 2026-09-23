@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 export type VehicleStatus = 'Valid' | 'Due soon' | 'Expired'
 export type DashboardVehicle = { id: string; registration: string; vehicle: string; mot: VehicleStatus; motDate: string; tax: VehicleStatus; recalls: number }
-export type FleetData = { accountId: string; accountName: string; greetingName: string; accountInitial: string; date: string; heading: string; vehicles: DashboardVehicle[] }
+export type FleetData = { accountId: string; accountName: string; greetingName: string; accountInitial: string; date: string; heading: string; accountHasName: boolean; cancelled: boolean; vehicles: DashboardVehicle[] }
 
 type EmbeddedName = { name: string } | null
 type VehicleRow = {
@@ -71,14 +71,14 @@ export async function loadFleetData(supabase: SupabaseClient, userId: string): P
   const accountId = profile?.account_id
   if (!accountId) throw new Error('No account for user')
 
-  const { data: account } = await supabase.from('accounts').select('name').eq('id', accountId).single()
+  const { data: account } = await supabase.from('accounts').select('name, cancelled_at').eq('id', accountId).single()
   const { data: rows } = await supabase
     .from('vehicles')
     .select('id, registration, brand:vehicle_brands(name), model:vehicle_models(name), vehicle_mots(expiry_date), vehicle_tax(expiry_date), vehicle_recalls(status)')
     .eq('account_id', accountId)
     .order('created_at')
 
-  const accountName = account?.name ?? profile.email?.split('@')[0] ?? 'Your business'
+  const accountName = account?.name?.trim() || profile.email?.split('@')[0] || 'Your business'
   const now = new Date()
   return {
     accountId,
@@ -87,6 +87,8 @@ export async function loadFleetData(supabase: SupabaseClient, userId: string): P
     accountInitial: initialOf(accountName),
     date: calendarFormat.format(now),
     heading: `${greetingFor(now)}, ${firstName(accountName)}.`,
+    accountHasName: Boolean(account?.name?.trim()),
+    cancelled: Boolean(account?.cancelled_at),
     vehicles: (rows ?? []).map(row => mapVehicle(row as unknown as VehicleRow)),
   }
 }

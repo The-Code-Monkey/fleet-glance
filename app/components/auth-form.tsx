@@ -31,13 +31,14 @@ export function AuthForm({ mode, initialEmail = '', sessionId = '' }: { mode: 'l
       const userId = result.data.user?.id
       if (userId && sessionId) {
         try {
-          await linkStripeAccount(userId, sessionId)
+          const linked = await linkStripeAccount(userId, sessionId)
+          if (!linked.ok) setMessage('Your payment is confirmed, but we could not link it to your account. Contact hello@fleetglance.co.uk with your order reference.')
         } catch {
-          // Stripe linking is best-effort; account creation still succeeds.
+          setMessage('Your payment is confirmed, but we could not link it to your account. Contact hello@fleetglance.co.uk with your order reference.')
         }
       }
       if (!result.data.session) {
-        setMessage('Check your email to confirm your FleetGlance account.')
+        setMessage(previous => previous || 'Check your email to confirm your FleetGlance account.')
       }
     } else if (mode === 'login') {
       window.location.assign('/dashboard')
