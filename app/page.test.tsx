@@ -50,14 +50,14 @@ describe('home page', () => {
     vi.stubGlobal('fetch', fetchMock)
     render(<Page />)
     expect(fetchMock).toHaveBeenCalledWith('/api/checkout/verify?session_id=cs_live_123')
-    await waitFor(() => expect(assignMock).toHaveBeenCalledWith('/auth/create-account?email=fleet%40company.co.uk'))
+    await waitFor(() => expect(assignMock).toHaveBeenCalledWith('http://localhost:3000/auth/create-account?email=fleet%40company.co.uk&session_id=cs_live_123'))
   })
 
-  it('redirects to account creation without an email when checkout has no email', async () => {
+  it('redirects to account creation with the session id when checkout has no email', async () => {
     stubLocation('?checkout=success&session_id=cs_live_123')
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ json: () => Promise.resolve({ paid: true, email: null }) }))
     render(<Page />)
-    await waitFor(() => expect(assignMock).toHaveBeenCalledWith('/auth/create-account'))
+    await waitFor(() => expect(assignMock).toHaveBeenCalledWith('http://localhost:3000/auth/create-account?session_id=cs_live_123'))
   })
 
   it('handles an unpaid or failed checkout without redirecting', async () => {

@@ -1,0 +1,3 @@
+export function Topbar({ date, heading, accountName, accountInitial }: { date: string; heading: string; accountName: string; accountInitial: string }) {
+  return <header className="topbar"><div><p className="eyebrow">{date}</p><h1>{heading}</h1></div><div className="profile"><span className="avatar">{accountInitial}</span><span><strong>{accountName}</strong><small>Fleet manager</small></span><span aria-hidden="true">⌄</span></div></header>
+}

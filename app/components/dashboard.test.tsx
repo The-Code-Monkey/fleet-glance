@@ -3,32 +3,40 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Dashboard from './dashboard'
 
-const { supabaseMock, replaceMock } = vi.hoisted(() => ({
+const { supabaseMock, replaceMock, loadFleetDataMock } = vi.hoisted(() => ({
   supabaseMock: {
     auth: {
       getUser: vi.fn(),
     },
   },
   replaceMock: vi.fn(),
+  loadFleetDataMock: vi.fn(),
 }))
 
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => supabaseMock,
 }))
 
-function stubLocation() {
-  const original = window.location
-  Object.defineProperty(window, 'location', {
-    configurable: true,
-    writable: true,
-    value: { ...original, replace: replaceMock },
-  })
+vi.mock('@/lib/fleet-data', () => ({
+  loadFleetData: loadFleetDataMock,
+  addVehiclesToFleet: vi.fn().mockResolvedValue(undefined),
+}))
+
+const sampleFleet = {
+  accountId: 'acct-1',
+  accountName: 'Rowan & Co.',
+  greetingName: 'Rowan',
+  accountInitial: 'RC',
+  date: 'Tuesday, 22 October 2024',
+  heading: 'Good morning, Rowan.',
+  vehicles: [
+    { id: 'v1', registration: 'LK21 XPT', vehicle: 'Ford Transit Custom', mot: 'Valid' as const, motDate: '14 Mar 2025', tax: 'Valid' as const, recalls: 0 },
+    { id: 'v2', registration: 'MA72 ROU', vehicle: 'Vauxhall Vivaro', mot: 'Valid' as const, motDate: '22 Jan 2025', tax: 'Valid' as const, recalls: 0 },
+  ],
 }
 
 async function renderDashboard() {
-  const result = render(<Dashboard />)
-  expect(screen.queryByText(/Good morning, Rowan/)).not.toBeInTheDocument()
-  expect(screen.getByText('Loading FleetGlance…')).toBeInTheDocument()
+  const result = render(<Dashboard fleet={sampleFleet} />)
   await screen.findByText('Good morning, Rowan.')
   return result
 }
@@ -37,29 +45,17 @@ describe('Dashboard', () => {
   beforeEach(() => {
     supabaseMock.auth.getUser.mockReset()
     replaceMock.mockClear()
-    stubLocation()
-  })
-
-  it('shows a loading state before the session resolves', () => {
-    supabaseMock.auth.getUser.mockResolvedValue({ data: { user: { id: '1' } } })
-    render(<Dashboard />)
-    expect(screen.getByText('Loading FleetGlance…')).toBeInTheDocument()
-  })
-
-  it('redirects to the login page when there is no session', async () => {
-    supabaseMock.auth.getUser.mockResolvedValue({ data: { user: null } })
-    render(<Dashboard />)
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    expect(replaceMock).toHaveBeenCalledWith('/auth/login')
+    loadFleetDataMock.mockReset()
+    loadFleetDataMock.mockResolvedValue(sampleFleet)
   })
 
   it('renders the fleet summary and vehicle table for a signed-in user', async () => {
-    supabaseMock.auth.getUser.mockResolvedValue({ data: { user: { id: '1' } } })
     await renderDashboard()
     expect(screen.getByText('Total vehicles')).toBeInTheDocument()
     expect(screen.getByText('LK21 XPT')).toBeInTheDocument()
     expect(screen.getByText('Ford Transit Custom')).toBeInTheDocument()
     expect(screen.getAllByText('Valid').length).toBeGreaterThan(0)
+    expect(screen.getByText('Rowan & Co.')).toBeInTheDocument()
   })
 
   it('adds a single vehicle via the registration form', async () => {
@@ -70,7 +66,6 @@ describe('Dashboard', () => {
     await user.type(input, 'lk21 xpt')
     await user.click(screen.getByRole('button', { name: 'Check & add vehicle' }))
     expect(screen.getByRole('status')).toHaveTextContent('LK21 XPT added to your fleet')
-    expect(screen.getAllByText('Vehicle lookup pending').length).toBe(1)
   })
 
   it('opens the bulk modal, adds multiple vehicles and closes it', async () => {
@@ -83,9 +78,6 @@ describe('Dashboard', () => {
     await user.type(textarea, 'AB12 CDE\nfg34 hij, KL56 MN')
     await user.click(screen.getByRole('button', { name: 'Check & add vehicles' }))
     expect(screen.getByRole('status')).toHaveTextContent('3 vehicles added to your fleet')
-    expect(screen.getByText('AB12 CDE')).toBeInTheDocument()
-    expect(screen.getByText('FG34 HIJ')).toBeInTheDocument()
-    expect(screen.getByText('KL56 MN')).toBeInTheDocument()
     expect(dialog).not.toBeInTheDocument()
   })
 

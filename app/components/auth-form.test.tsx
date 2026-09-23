@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AuthForm } from './auth-form'
 
-const { supabaseMock, assignMock } = vi.hoisted(() => {
+const { supabaseMock, assignMock, linkStripeAccountMock } = vi.hoisted(() => {
   const supabaseMock = {
     auth: {
       signInWithPassword: vi.fn(),
@@ -11,11 +11,16 @@ const { supabaseMock, assignMock } = vi.hoisted(() => {
     },
   }
   const assignMock = vi.fn()
-  return { supabaseMock, assignMock }
+  const linkStripeAccountMock = vi.fn()
+  return { supabaseMock, assignMock, linkStripeAccountMock }
 })
 
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => supabaseMock,
+}))
+
+vi.mock('@/app/actions/stripe', () => ({
+  linkStripeAccount: linkStripeAccountMock,
 }))
 
 function stubLocation() {
@@ -32,6 +37,7 @@ describe('AuthForm', () => {
     assignMock.mockClear()
     supabaseMock.auth.signInWithPassword.mockReset()
     supabaseMock.auth.signUp.mockReset()
+    linkStripeAccountMock.mockReset()
     stubLocation()
   })
 
@@ -112,6 +118,37 @@ describe('AuthForm', () => {
       expect(supabaseMock.auth.signUp).toHaveBeenCalledTimes(1)
       expect(screen.queryByRole('status')).not.toBeInTheDocument()
       expect(assignMock).not.toHaveBeenCalled()
+    })
+
+    it('links the paid checkout to the created account', async () => {
+      const user = userEvent.setup()
+      linkStripeAccountMock.mockResolvedValue({ ok: true })
+      supabaseMock.auth.signUp.mockResolvedValue({ error: null, data: { session: null, user: { id: 'user-1' } } })
+      render(<AuthForm mode="signup" initialEmail="asi@company.co.uk" sessionId="cs_live_123" />)
+      await user.type(screen.getByLabelText('Password'), 'password1')
+      await user.click(screen.getByRole('button', { name: 'Create account' }))
+      await screen.findByRole('status')
+      expect(linkStripeAccountMock).toHaveBeenCalledWith('user-1', 'cs_live_123')
+    })
+
+    it('still confirms the account when stripe linking fails', async () => {
+      const user = userEvent.setup()
+      supabaseMock.auth.signUp.mockResolvedValue({ error: null, data: { session: null, user: { id: 'user-1' } } })
+      linkStripeAccountMock.mockRejectedValue(new Error('stripe down'))
+      render(<AuthForm mode="signup" initialEmail="asi@company.co.uk" sessionId="cs_live_123" />)
+      await user.type(screen.getByLabelText('Password'), 'password1')
+      await user.click(screen.getByRole('button', { name: 'Create account' }))
+      expect(await screen.findByRole('status')).toHaveTextContent(/Check your email to confirm your FleetGlance account/)
+    })
+
+    it('skips stripe linking when there is no checkout session', async () => {
+      const user = userEvent.setup()
+      supabaseMock.auth.signUp.mockResolvedValue({ error: null, data: { session: null, user: { id: 'user-1' } } })
+      render(<AuthForm mode="signup" initialEmail="asi@company.co.uk" />)
+      await user.type(screen.getByLabelText('Password'), 'password1')
+      await user.click(screen.getByRole('button', { name: 'Create account' }))
+      await screen.findByRole('status')
+      expect(linkStripeAccountMock).not.toHaveBeenCalled()
     })
   })
 
