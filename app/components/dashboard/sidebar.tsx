@@ -1,0 +1,3 @@
+export function Sidebar() {
+  return <aside className="sidebar"><div className="brand"><span className="brand-mark">F</span><div><strong>FleetGlance</strong><small>Vehicle operations</small></div></div><nav aria-label="Primary navigation"><a className="active" href="/dashboard">◈ Dashboard</a><a href="#add-vehicle">＋ Add vehicle</a><a href="#settings">⚙ Settings</a></nav><div className="sidebar-footer"><span className="status-dot" />DVSA connection active<br /><small>Last synced 4 min ago</small></div></aside>
+}

@@ -31,6 +31,12 @@ describe('CreateAccountPage', () => {
     const element = await CreateAccountPage({ searchParams: Promise.resolve({ email: 'fleet@company.co.uk' }) })
     expect(AuthFormMock).not.toHaveBeenCalled()
     expect(element.type).toBe(AuthFormMock)
-    expect(element.props).toEqual({ mode: 'signup', initialEmail: 'fleet@company.co.uk' })
+    expect(element.props).toEqual({ mode: 'signup', initialEmail: 'fleet@company.co.uk', sessionId: undefined })
+  })
+
+  it('passes the checkout session id through to AuthForm', async () => {
+    render(<div />)
+    const element = await CreateAccountPage({ searchParams: Promise.resolve({ email: 'fleet@company.co.uk', session_id: 'cs_live_123' }) })
+    expect(element.props).toEqual({ mode: 'signup', initialEmail: 'fleet@company.co.uk', sessionId: 'cs_live_123' })
   })
 })

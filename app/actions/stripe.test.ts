@@ -1,16 +1,25 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
-const { StripeMock, createSessionMock } = vi.hoisted(() => {
+const { StripeMock, createSessionMock, retrieveMock } = vi.hoisted(() => {
   const createSessionMock = vi.fn()
+  const retrieveMock = vi.fn()
   const StripeMock = vi.fn(function () {
-    return { checkout: { sessions: { create: createSessionMock } } }
+    return { checkout: { sessions: { create: createSessionMock, retrieve: retrieveMock } } }
   })
-  return { StripeMock, createSessionMock }
+  return { StripeMock, createSessionMock, retrieveMock }
 })
 
 vi.mock('stripe', () => ({ default: StripeMock }))
 
-import { startFleetGlanceCheckout } from './stripe'
+const { adminFromMock, updateMock } = vi.hoisted(() => {
+  const updateMock = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) })
+  const adminFromMock = vi.fn().mockReturnValue({ select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ single: vi.fn().mockResolvedValue({ data: { account_id: 'acct-1' }, error: null }) }) }), update: updateMock })
+  return { adminFromMock, updateMock }
+})
+
+vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ from: adminFromMock }) }))
+
+import { startFleetGlanceCheckout, linkStripeAccount } from './stripe'
 
 describe('startFleetGlanceCheckout', () => {
   const originalKey = process.env.STRIPE_SECRET_KEY
@@ -20,6 +29,9 @@ describe('startFleetGlanceCheckout', () => {
     StripeMock.mockClear()
     createSessionMock.mockReset()
     createSessionMock.mockResolvedValue({ url: 'https://checkout.stripe.com/c/pay/abc' })
+    retrieveMock.mockReset()
+    adminFromMock.mockClear()
+    updateMock.mockClear()
   })
 
   afterEach(() => {
@@ -47,6 +59,7 @@ describe('startFleetGlanceCheckout', () => {
     expect(params.success_url).toContain('/?checkout=success&session_id={CHECKOUT_SESSION_ID}')
     expect(params.cancel_url).toContain('/?checkout=cancelled')
     expect(params.billing_address_collection).toBe('required')
+    expect(params.metadata).toEqual({ plan: 'standard', billing: 'monthly', vehicle_count: '5' })
   })
 
   it('bills extra vehicles above 5 at the standard rate', async () => {
@@ -78,5 +91,53 @@ describe('startFleetGlanceCheckout', () => {
   it('throws when the session has no checkout url', async () => {
     createSessionMock.mockResolvedValue({})
     await expect(startFleetGlanceCheckout('pro', 'monthly')).rejects.toThrow('Unable to create checkout session')
+  })
+})
+
+describe('linkStripeAccount', () => {
+  beforeEach(() => {
+    process.env.STRIPE_SECRET_KEY = 'sk_test_123'
+  })
+
+  afterEach(() => {
+    const originalKey = process.env.ERROR_KEY
+    if (originalKey === undefined) delete process.env.STRIPE_SECRET_KEY
+    else process.env.STRIPE_SECRET_KEY = originalKey
+  })
+
+  it('persists the customer id and pro tier from the paid checkout', async () => {
+    retrieveMock.mockResolvedValue({ payment_status: 'paid', customer: 'cus_123', metadata: { plan: 'pro' } })
+    const result = await linkStripeAccount('user-1', 'cs_live_123')
+    expect(result).toEqual({ ok: true })
+    expect(retrieveMock).toHaveBeenCalledWith('cs_live_123')
+    expect(adminFromMock).toHaveBeenCalledWith('profiles')
+    expect(adminFromMock).toHaveBeenCalledWith('accounts')
+    expect(updateMock).toHaveBeenCalledWith({ stripe_customer_id: 'cus_123', account_type: 'pro' })
+  })
+
+  it('defaults to the standard tier when the checkout is not pro', async () => {
+    retrieveMock.mockResolvedValue({ payment_status: 'paid', customer: 'cus_123', metadata: { plan: 'standard' } })
+    const result = await linkStripeAccount('user-1', 'cs_live_123')
+    expect(result).toEqual({ ok: true })
+    expect(updateMock).toHaveBeenCalledWith({ stripe_customer_id: 'cus_123', account_type: 'standard' })
+  })
+
+  it('rejects unpaid checkouts without updating the account', async () => {
+    retrieveMock.mockResolvedValue({ payment_status: 'unpaid', customer: 'cus_123' })
+    const result = await linkStripeAccount('user-1', 'cs_live_123')
+    expect(result).toEqual({ ok: false, error: 'Payment is not complete' })
+    expect(updateMock).not.toHaveBeenCalled()
+  })
+
+  it('rejects checkouts without a stripe customer', async () => {
+    retrieveMock.mockResolvedValue({ payment_status: 'paid', customer: null })
+    const result = await linkStripeAccount('user-1', 'cs_live_123')
+    expect(result).toEqual({ ok: false, error: 'Checkout has no Stripe customer' })
+    expect(updateMock).not.toHaveBeenCalled()
+  })
+
+  it('returns a failure result when missing required inputs', async () => {
+    await expect(linkStripeAccount('', '')).resolves.toEqual({ ok: false, error: 'Missing checkout or account details' })
+    expect(adminFromMock).not.toHaveBeenCalled()
   })
 })

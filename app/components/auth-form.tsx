@@ -3,8 +3,9 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { linkStripeAccount } from '@/app/actions/stripe'
 
-export function AuthForm({ mode, initialEmail = '' }: { mode: 'login' | 'signup'; initialEmail?: string }) {
+export function AuthForm({ mode, initialEmail = '', sessionId = '' }: { mode: 'login' | 'signup'; initialEmail?: string; sessionId?: string }) {
   const supabase = createClient()
   const [email, setEmail] = useState(initialEmail)
   const [password, setPassword] = useState('')
@@ -26,8 +27,18 @@ export function AuthForm({ mode, initialEmail = '' }: { mode: 'login' | 'signup'
         })
     if (result.error) {
       setMessage(result.error.message.toLowerCase().includes('confirm') ? 'Check your email to confirm your account.' : 'Invalid email or password.')
-    } else if (mode === 'signup' && !result.data.session) {
-      setMessage('Check your email to confirm your FleetGlance account.')
+    } else if (mode === 'signup') {
+      const userId = result.data.user?.id
+      if (userId && sessionId) {
+        try {
+          await linkStripeAccount(userId, sessionId)
+        } catch {
+          // Stripe linking is best-effort; account creation still succeeds.
+        }
+      }
+      if (!result.data.session) {
+        setMessage('Check your email to confirm your FleetGlance account.')
+      }
     } else if (mode === 'login') {
       window.location.assign('/dashboard')
     }
