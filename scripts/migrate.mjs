@@ -36,11 +36,11 @@ function deriveFromPublicUrl(projectUrl) {
     console.error('Set DATABASE_PASSWORD in .env.local so migrations can connect to the Postgres database.')
     process.exit(1)
   }
-  const host = process.env.SUPABASE_DB_HOST || (process.env.SUPABASE_REGION && `aws-0-${process.env.SUPABASE_REGION}.pooler.supabase.com`)
+  const host = process.env.SUPABASE_DB_HOST
   if (host) {
     return `postgresql://postgres.${match[1]}:${encodeURIComponent(password)}@${host}:5432/postgres?sslmode=require`
   }
-  console.error('Set SUPABASE_REGION (or SUPABASE_DB_HOST) in .env.local so migrations can reach the IPv4 Supavisor session pooler.')
+  console.error('Set SUPABASE_DB_HOST (e.g. the pooler host from Settings > Connect, like aws-1-eu-west-1.pooler.supabase.com) in .env.local so migrations can reach the IPv4 Supavisor session pooler.')
   process.exit(1)
 }
 
