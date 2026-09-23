@@ -131,14 +131,17 @@ describe('AuthForm', () => {
       expect(linkStripeAccountMock).toHaveBeenCalledWith('user-1', 'cs_live_123')
     })
 
-    it('still confirms the account when stripe linking fails', async () => {
+    it('warns the user when stripe linking fails but still confirms the account', async () => {
       const user = userEvent.setup()
       supabaseMock.auth.signUp.mockResolvedValue({ error: null, data: { session: null, user: { id: 'user-1' } } })
-      linkStripeAccountMock.mockRejectedValue(new Error('stripe down'))
+      linkStripeAccountMock.mockResolvedValue({ ok: false, error: 'Payment is not complete' })
       render(<AuthForm mode="signup" initialEmail="asi@company.co.uk" sessionId="cs_live_123" />)
       await user.type(screen.getByLabelText('Password'), 'password1')
       await user.click(screen.getByRole('button', { name: 'Create account' }))
-      expect(await screen.findByRole('status')).toHaveTextContent(/Check your email to confirm your FleetGlance account/)
+      const status = await screen.findByRole('status')
+      expect(status).toHaveTextContent(/could not link it to your account/)
+      expect(status).not.toHaveTextContent(/Check your email to confirm/)
+      expect(linkStripeAccountMock).toHaveBeenCalledWith('user-1', 'cs_live_123')
     })
 
     it('skips stripe linking when there is no checkout session', async () => {

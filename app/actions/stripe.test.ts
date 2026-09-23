@@ -1,20 +1,27 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
-const { StripeMock, createSessionMock, retrieveMock } = vi.hoisted(() => {
+const { StripeMock, createSessionMock, retrieveMock, customersListMock } = vi.hoisted(() => {
   const createSessionMock = vi.fn()
   const retrieveMock = vi.fn()
+  const customersListMock = vi.fn()
   const StripeMock = vi.fn(function () {
-    return { checkout: { sessions: { create: createSessionMock, retrieve: retrieveMock } } }
+    return { checkout: { sessions: { create: createSessionMock, retrieve: retrieveMock } }, customers: { list: customersListMock } }
   })
-  return { StripeMock, createSessionMock, retrieveMock }
+  return { StripeMock, createSessionMock, retrieveMock, customersListMock }
 })
 
 vi.mock('stripe', () => ({ default: StripeMock }))
 
-const { adminFromMock, updateMock } = vi.hoisted(() => {
+const { adminFromMock, updateMock, setDefaultAdminFrom } = vi.hoisted(() => {
   const updateMock = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) })
-  const adminFromMock = vi.fn().mockReturnValue({ select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ single: vi.fn().mockResolvedValue({ data: { account_id: 'acct-1' }, error: null }) }) }), update: updateMock })
-  return { adminFromMock, updateMock }
+  const adminFromMock = vi.fn()
+  const setDefaultAdminFrom = () => {
+    adminFromMock.mockImplementation((table: string) => {
+      if (table === 'accounts') return { update: updateMock }
+      return { select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ single: vi.fn().mockResolvedValue({ data: { account_id: 'acct-1' }, error: null }) }) }) }
+    })
+  }
+  return { adminFromMock, updateMock, setDefaultAdminFrom }
 })
 
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ from: adminFromMock }) }))
@@ -30,8 +37,10 @@ describe('startFleetGlanceCheckout', () => {
     createSessionMock.mockReset()
     createSessionMock.mockResolvedValue({ url: 'https://checkout.stripe.com/c/pay/abc' })
     retrieveMock.mockReset()
-    adminFromMock.mockClear()
-    updateMock.mockClear()
+    customersListMock.mockReset()
+    updateMock.mockReset()
+    updateMock.mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) })
+    setDefaultAdminFrom()
   })
 
   afterEach(() => {
@@ -126,6 +135,37 @@ describe('linkStripeAccount', () => {
     retrieveMock.mockResolvedValue({ payment_status: 'unpaid', customer: 'cus_123' })
     const result = await linkStripeAccount('user-1', 'cs_live_123')
     expect(result).toEqual({ ok: false, error: 'Payment is not complete' })
+    expect(updateMock).not.toHaveBeenCalled()
+  })
+
+  it('recovers the customer id by email when the session has no customer', async () => {
+    retrieveMock.mockResolvedValue({ payment_status: 'paid', customer: null, customer_details: { email: 'rowan@co.uk' } })
+    customersListMock.mockResolvedValue({ data: [{ id: 'cus_by_email' }] })
+    const result = await linkStripeAccount('user-1', 'cs_live_123')
+    expect(result).toEqual({ ok: true })
+    expect(customersListMock).toHaveBeenCalledWith({ email: 'rowan@co.uk', limit: 1 })
+    expect(updateMock).toHaveBeenCalledWith({ stripe_customer_id: 'cus_by_email', account_type: 'standard' })
+  })
+
+  it('retries the profile lookup before giving up on a missing account', async () => {
+    retrieveMock.mockResolvedValue({ payment_status: 'paid', customer: 'cus_123' })
+    const single = vi.fn()
+      .mockResolvedValueOnce({ data: null, error: { message: 'No rows' } })
+      .mockResolvedValueOnce({ data: null, error: { message: 'No rows' } })
+      .mockResolvedValueOnce({ data: null, error: { message: 'No rows' } })
+      .mockResolvedValue({ data: { account_id: 'acct-1' }, error: null })
+    adminFromMock.mockReturnValue({ select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ single }) }), update: updateMock })
+    const result = await linkStripeAccount('user-1', 'cs_live_123')
+    expect(result).toEqual({ ok: true })
+    expect(single).toHaveBeenCalledTimes(4)
+    expect(updateMock).toHaveBeenCalledWith({ stripe_customer_id: 'cus_123', account_type: 'standard' })
+  })
+
+  it('rejects a persistent missing profile', async () => {
+    retrieveMock.mockResolvedValue({ payment_status: 'paid', customer: 'cus_123' })
+    adminFromMock.mockReturnValue({ select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ single: vi.fn().mockResolvedValue({ data: null, error: { message: 'No rows' } }) }) }), update: updateMock })
+    const result = await linkStripeAccount('user-1', 'cs_live_123')
+    expect(result).toEqual({ ok: false, error: 'Account does not exist yet' })
     expect(updateMock).not.toHaveBeenCalled()
   })
 

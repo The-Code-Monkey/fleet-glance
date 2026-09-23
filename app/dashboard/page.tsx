@@ -8,5 +8,6 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user?.id) redirect('/auth/login')
   const fleet = await loadFleetData(supabase, user.id)
+  if (!fleet.accountHasName) redirect('/dashboard/settings')
   return <Dashboard fleet={fleet} />
 }

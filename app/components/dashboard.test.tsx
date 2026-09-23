@@ -29,6 +29,8 @@ const sampleFleet = {
   accountInitial: 'RC',
   date: 'Tuesday, 22 October 2024',
   heading: 'Good morning, Rowan.',
+  accountHasName: true,
+  cancelled: false,
   vehicles: [
     { id: 'v1', registration: 'LK21 XPT', vehicle: 'Ford Transit Custom', mot: 'Valid' as const, motDate: '14 Mar 2025', tax: 'Valid' as const, recalls: 0 },
     { id: 'v2', registration: 'MA72 ROU', vehicle: 'Vauxhall Vivaro', mot: 'Valid' as const, motDate: '22 Jan 2025', tax: 'Valid' as const, recalls: 0 },
@@ -148,5 +150,16 @@ describe('Dashboard', () => {
     await user.type(screen.getByLabelText('Vehicle registrations'), 'AB12 CDE')
     await user.click(screen.getByRole('button', { name: 'Check & add vehicles' }))
     expect(screen.getByRole('status')).toHaveTextContent('1 vehicle added to your fleet')
+  })
+
+  it('hides add-vehicle controls and shows a notice when the account is cancelled', async () => {
+    supabaseMock.auth.getUser.mockResolvedValue({ data: { user: { id: '1' } } })
+    render(<Dashboard fleet={{ ...sampleFleet, cancelled: true }} />)
+    await screen.findByText('Good morning, Rowan.')
+    expect(screen.getByText(/Your subscription has been cancelled/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '＋ Add bulk VRMs' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Check & add vehicle' })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Vehicle registration')).not.toBeInTheDocument()
+    expect(screen.getByText('LK21 XPT')).toBeInTheDocument()
   })
 })
