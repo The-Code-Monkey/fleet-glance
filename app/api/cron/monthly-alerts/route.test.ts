@@ -1,0 +1,129 @@
+// @vitest-environment node
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { GET, POST } from './route'
+
+const recipient = { email: 'fleet@example.co.uk', items: [{ registration: 'LK21 XPT', vehicle: 'Ford Transit Custom', item: 'MOT', dueDate: '14 Mar 2025' }] }
+
+describe('/api/cron/monthly-alerts', () => {
+  const originalCron = process.env.CRON_SECRET
+  const originalApi = process.env.RESEND_API_KEY
+  const originalDomain = process.env.RESEND_EMAIL_DOMAIN
+
+  beforeEach(() => {
+    process.env.CRON_SECRET = ''
+    process.env.RESEND_API_KEY = ''
+  })
+
+  afterEach(() => {
+    for (const [key, value] of Object.entries({ CRON_SECRET: originalCron, RESEND_API_KEY: originalApi, RESEND_EMAIL_DOMAIN: originalDomain })) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+    vi.unstubAllGlobals()
+  })
+
+  describe('GET', () => {
+    it('reports the job is ready when no secret is configured', async () => {
+      delete process.env.CRON_SECRET
+      const response = await GET(new Request('http://localhost/api/cron/monthly-alerts'))
+      expect(response.status).toBe(200)
+      await expect(response.json()).resolves.toMatchObject({ sent: 0 })
+    })
+
+    it('rejects requests without the bearer token when a secret is set', async () => {
+      process.env.CRON_SECRET = 'secret123'
+      const response = await GET(new Request('http://localhost/api/cron/monthly-alerts'))
+      expect(response.status).toBe(401)
+      await expect(response.json()).resolves.toEqual({ error: 'Unauthorized' })
+    })
+
+    it('accepts the correct bearer token', async () => {
+      process.env.CRON_SECRET = 'secret123'
+      const response = await GET(new Request('http://localhost/api/cron/monthly-alerts', { headers: { authorization: 'Bearer secret123' } }))
+      expect(response.status).toBe(200)
+    })
+  })
+
+  describe('POST', () => {
+    function bodyRequest(payload: unknown, authorization?: string) {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+      if (authorization) headers.authorization = authorization
+      return new Request('http://localhost/api/cron/monthly-alerts', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+      })
+    }
+
+    it('rejects unauthorized requests when a secret is set', async () => {
+      process.env.CRON_SECRET = 'secret123'
+      const response = await POST(bodyRequest({ recipients: [recipient] }))
+      expect(response.status).toBe(401)
+    })
+
+    it('returns sent zero when there are no recipients', async () => {
+      const response = await POST(bodyRequest({}))
+      expect(response.status).toBe(200)
+      await expect(response.json()).resolves.toEqual({ sent: 0 })
+    })
+
+    it('returns sent zero when the request body is not valid JSON', async () => {
+      const request = new Request('http://localhost/api/cron/monthly-alerts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: 'not-json',
+      })
+      const response = await POST(request)
+      expect(response.status).toBe(200)
+      await expect(response.json()).resolves.toEqual({ sent: 0 })
+    })
+
+    it('returns 503 when the email service is not configured', async () => {
+      delete process.env.RESEND_API_KEY
+      const response = await POST(bodyRequest({ recipients: [recipient] }))
+      expect(response.status).toBe(503)
+      await expect(response.json()).resolves.toEqual({ error: 'Email service is not configured' })
+    })
+
+    it('sends emails via Resend and counts successful sends', async () => {
+      process.env.RESEND_API_KEY = 're_key'
+      process.env.RESEND_EMAIL_DOMAIN = 'alerts.example.co.uk'
+      const fetchMock = vi.fn()
+        .mockResolvedValueOnce(new Response(null, { status: 200 }))
+        .mockResolvedValueOnce(new Response(null, { status: 400 }))
+      vi.stubGlobal('fetch', fetchMock)
+
+      const response = await POST(bodyRequest({ recipients: [recipient, { email: 'second@example.co.uk', items: [] }] }))
+      expect(response.status).toBe(200)
+      const json = await response.json()
+      expect(json.sent).toBe(1)
+      expect(json.results).toEqual([
+        { email: 'fleet@example.co.uk', ok: true },
+        { email: 'second@example.co.uk', ok: false },
+      ])
+
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+      const [, init] = fetchMock.mock.calls[0]
+      expect(fetchMock.mock.calls[0][0]).toBe('https://api.resend.com/emails')
+      expect(init.method).toBe('POST')
+      expect(init.headers).toEqual({ Authorization: 'Bearer re_key', 'Content-Type': 'application/json' })
+      const payload = JSON.parse(init.body as string)
+      expect(payload.from).toBe('FleetGlance <alerts@alerts.example.co.uk>')
+      expect(payload.to).toEqual(['fleet@example.co.uk'])
+      expect(payload.subject).toBe('1 fleet item needs your attention')
+      expect(payload.html).toContain('<html>')
+      expect(payload.text).toContain('LK21 XPT')
+    })
+
+    it('uses the default email domain when none is configured', async () => {
+      process.env.RESEND_API_KEY = 're_key'
+      delete process.env.RESEND_EMAIL_DOMAIN
+      const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 200 }))
+      vi.stubGlobal('fetch', fetchMock)
+
+      await POST(bodyRequest({ recipients: [recipient] }))
+      const payload = JSON.parse(fetchMock.mock.calls[0][1].body as string)
+      expect(payload.from).toBe('FleetGlance <alerts@fleetglance.co.uk>')
+    })
+  })
+})
