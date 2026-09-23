@@ -26,7 +26,7 @@ describe('lib/supabase/proxy', () => {
     const request = new NextRequest('http://localhost/', { headers: { cookie: 'sb=x' } })
     createServerClientMock.mockImplementation((_url, _key, options) => {
       options.cookies.setAll = (cookiesToSet: Array<{ name: string; value: string; options?: Record<string, string> }>) => {
-        cookiesToSet.forEach(({ name, value, options: o }) => request.cookies.set(name, value, o))
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
       }
       return { auth: { getUser: getUserMock } }
     })

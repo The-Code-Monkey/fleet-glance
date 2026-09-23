@@ -1,16 +1,25 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { createServerClientMock } = vi.hoisted(() => ({
-  createServerClientMock: vi.fn(() => ({ server: true })),
-}))
-
-vi.mock('@supabase/ssr', () => ({ createServerClient: createServerClientMock }))
-
 const cookieStoreMock = {
   getAll: vi.fn(() => [{ name: 'sb', value: 'token' }]),
   set: vi.fn(),
 }
+
+type CreateServerClientOptions = {
+  cookies: {
+    getAll: () => Array<{ name: string; value: string }>
+    setAll: (cookies: Array<{ name: string; value: string; options?: { path?: string } }>) => void
+  }
+}
+
+const { createServerClientMock } = vi.hoisted(() => ({
+  createServerClientMock: vi.fn(
+    (_url: string, _key: string, _options: CreateServerClientOptions) => ({ server: true }),
+  ),
+}))
+
+vi.mock('@supabase/ssr', () => ({ createServerClient: createServerClientMock }))
 
 vi.mock('next/headers', () => ({
   cookies: () => cookieStoreMock,
