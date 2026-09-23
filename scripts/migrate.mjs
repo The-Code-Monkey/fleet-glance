@@ -17,11 +17,26 @@ for (const file of ['.env', '.env.local']) {
   }
 }
 
-const url = process.env.DATABASE_URL || process.env.SUPABASE_DB_URL
+const url = process.env.DATABASE_URL || process.env.SUPABASE_DB_URL || deriveFromPublicUrl(process.env.NEXT_PUBLIC_SUPABASE_URL)
 
 if (!url) {
-  console.error('Set DATABASE_URL (or SUPABASE_DB_URL) in .env.local to run migrations.')
+  console.error('Set DATABASE_URL, or NEXT_PUBLIC_SUPABASE_URL with DATABASE_PASSWORD, in .env.local to run migrations.')
   process.exit(1)
+}
+
+function deriveFromPublicUrl(projectUrl) {
+  if (!projectUrl) return undefined
+  const match = /^https:\/\/([a-z0-9-]+)\.supabase\.co\/?$/.exec(projectUrl)
+  if (!match) {
+    console.error(`NEXT_PUBLIC_SUPABASE_URL '${projectUrl}' is not a Supabase project URL (https://<project-ref>.supabase.co).`)
+    process.exit(1)
+  }
+  const password = process.env.DATABASE_PASSWORD
+  if (!password) {
+    console.error('Set DATABASE_PASSWORD in .env.local so migrations can connect to the Postgres database.')
+    process.exit(1)
+  }
+  return `postgresql://postgres:${encodeURIComponent(password)}@db.${match[1]}.supabase.co:5432/postgres`
 }
 
 const [command = 'up', target] = process.argv.slice(2)
