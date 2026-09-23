@@ -36,7 +36,12 @@ function deriveFromPublicUrl(projectUrl) {
     console.error('Set DATABASE_PASSWORD in .env.local so migrations can connect to the Postgres database.')
     process.exit(1)
   }
-  return `postgresql://postgres:${encodeURIComponent(password)}@db.${match[1]}.supabase.co:5432/postgres`
+  const host = process.env.SUPABASE_DB_HOST || (process.env.SUPABASE_REGION && `aws-0-${process.env.SUPABASE_REGION}.pooler.supabase.com`)
+  if (host) {
+    return `postgresql://postgres.${match[1]}:${encodeURIComponent(password)}@${host}:5432/postgres?sslmode=require`
+  }
+  console.error('Set SUPABASE_REGION (or SUPABASE_DB_HOST) in .env.local so migrations can reach the IPv4 Supavisor session pooler.')
+  process.exit(1)
 }
 
 const [command = 'up', target] = process.argv.slice(2)
