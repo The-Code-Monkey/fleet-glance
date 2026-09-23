@@ -1,6 +1,8 @@
-import { AuthForm } from '@/components/auth-form'
+import { redirect } from 'next/navigation'
+import { AuthForm } from '@/app/components/auth-form'
 
 export default async function CreateAccountPage({ searchParams }: { searchParams: Promise<{ email?: string }> }) {
   const params = await searchParams
-  return <AuthForm mode="signup" initialEmail={params.email ?? ''} />
+  if (!params.email) redirect('/')
+  return <AuthForm mode="signup" initialEmail={params.email} />
 }
