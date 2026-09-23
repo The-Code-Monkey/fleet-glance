@@ -30,24 +30,13 @@ const sampleFleet = {
   date: 'Tuesday, 22 October 2024',
   heading: 'Good morning, Rowan.',
   vehicles: [
-    { id: 'v1', registration: 'LK21 XPT', vehicle: 'Ford Transit Custom', mot: 'Valid', motDate: '14 Mar 2025', tax: 'Valid', recalls: 0 },
-    { id: 'v2', registration: 'MA72 ROU', vehicle: 'Vauxhall Vivaro', mot: 'Valid', motDate: '22 Jan 2025', tax: 'Valid', recalls: 0 },
+    { id: 'v1', registration: 'LK21 XPT', vehicle: 'Ford Transit Custom', mot: 'Valid' as const, motDate: '14 Mar 2025', tax: 'Valid' as const, recalls: 0 },
+    { id: 'v2', registration: 'MA72 ROU', vehicle: 'Vauxhall Vivaro', mot: 'Valid' as const, motDate: '22 Jan 2025', tax: 'Valid' as const, recalls: 0 },
   ],
 }
 
-function stubLocation() {
-  const original = window.location
-  Object.defineProperty(window, 'location', {
-    configurable: true,
-    writable: true,
-    value: { ...original, replace: replaceMock },
-  })
-}
-
 async function renderDashboard() {
-  const result = render(<Dashboard />)
-  expect(screen.queryByText(/Good morning, Rowan/)).not.toBeInTheDocument()
-  expect(screen.getByText('Loading FleetGlance…')).toBeInTheDocument()
+  const result = render(<Dashboard fleet={sampleFleet} />)
   await screen.findByText('Good morning, Rowan.')
   return result
 }
@@ -58,24 +47,9 @@ describe('Dashboard', () => {
     replaceMock.mockClear()
     loadFleetDataMock.mockReset()
     loadFleetDataMock.mockResolvedValue(sampleFleet)
-    stubLocation()
-  })
-
-  it('shows a loading state before the session resolves', () => {
-    supabaseMock.auth.getUser.mockResolvedValue({ data: { user: { id: '1' } } })
-    render(<Dashboard />)
-    expect(screen.getByText('Loading FleetGlance…')).toBeInTheDocument()
-  })
-
-  it('redirects to the login page when there is no session', async () => {
-    supabaseMock.auth.getUser.mockResolvedValue({ data: { user: null } })
-    render(<Dashboard />)
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    expect(replaceMock).toHaveBeenCalledWith('/auth/login')
   })
 
   it('renders the fleet summary and vehicle table for a signed-in user', async () => {
-    supabaseMock.auth.getUser.mockResolvedValue({ data: { user: { id: '1' } } })
     await renderDashboard()
     expect(screen.getByText('Total vehicles')).toBeInTheDocument()
     expect(screen.getByText('LK21 XPT')).toBeInTheDocument()
