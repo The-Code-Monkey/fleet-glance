@@ -1,21 +1,23 @@
 // @vitest-environment node
 import { afterEach, beforeEach,  vi } from "vitest";
 
+import { env } from "@/lib/env";
+
 import { GET } from "./route";
 
 const { retrieveMock, stripeMock } = vi.hoisted(() => {
   const retrieveMock = vi.fn();
-  const stripeMock = vi.fn(function () {
+  const stripeMock = vi.fn(function stripeFactory() {
     return { checkout: { sessions: { retrieve: retrieveMock } } };
   });
 
   return { retrieveMock, stripeMock };
 });
 
-vi.mock("stripe", () => ({ default: stripeMock }));
+vi.mock("stripe", () => ({ Stripe: stripeMock }));
 
 describe("GET /api/checkout/verify", () => {
-  const originalKey = process.env.STRIPE_SECRET_KEY;
+  const originalKey = env("STRIPE_SECRET_KEY");
 
   beforeEach(() => {
     process.env.STRIPE_SECRET_KEY = "sk_test_123";

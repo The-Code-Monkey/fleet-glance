@@ -12,14 +12,14 @@ const { adminMock, anonClientMock, stripeMock, subscriptionsCancelMock, subscrip
     const anonClientMock = { auth: { signInWithPassword: vi.fn() } };
     const subscriptionsCancelMock = vi.fn();
     const subscriptionsListMock = vi.fn();
-    const stripeMock = vi.fn(function () {
-      return {
-        subscriptions: {
-          cancel: subscriptionsCancelMock,
-          list: subscriptionsListMock,
-        },
-      };
-    });
+    const stripeMock = vi.fn(function stripeFactory() {
+        return {
+          subscriptions: {
+            cancel: subscriptionsCancelMock,
+            list: subscriptionsListMock,
+          },
+        };
+      });
 
     return { adminMock, anonClientMock, stripeMock, subscriptionsCancelMock, subscriptionsListMock, supabaseMock };
   });
@@ -27,7 +27,7 @@ const { adminMock, anonClientMock, stripeMock, subscriptionsCancelMock, subscrip
 vi.mock("@/lib/supabase/server", () => ({ createClient: () => supabaseMock }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => adminMock }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => anonClientMock }));
-vi.mock("stripe", () => ({ default: stripeMock }));
+vi.mock("stripe", () => ({ Stripe: stripeMock }));
 
 interface RowBuilder<T> {
   data: T;

@@ -1,3 +1,4 @@
+import { env } from "@/lib/env";
 import {
   buildMonthlyAlertEmail,
   buildMonthlyAlertSubject,
@@ -11,7 +12,7 @@ interface Recipient {
 }
 
 export async function GET(request: Request) {
-  const cronSecret = process.env.CRON_SECRET;
+  const cronSecret = env("CRON_SECRET");
 
   if (cronSecret && request.headers.get("authorization") !== `Bearer ${cronSecret}`) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const cronSecret = process.env.CRON_SECRET;
+  const cronSecret = env("CRON_SECRET");
 
   if (cronSecret && request.headers.get("authorization") !== `Bearer ${cronSecret}`) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
@@ -34,8 +35,8 @@ export async function POST(request: Request) {
     return Response.json({ sent: 0 });
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const domain = process.env.RESEND_EMAIL_DOMAIN ?? "fleetglance.co.uk";
+  const apiKey = env("RESEND_API_KEY");
+  const domain = env("RESEND_EMAIL_DOMAIN") ?? "fleetglance.co.uk";
 
   if (!apiKey) {
     return Response.json({ error: "Email service is not configured" }, { status: 503 });
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
           to: [recipient.email],
         }),
 
-        // eslint-disable-next-line @typescript-eslint/naming-convention
+
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         method: "POST",
       });

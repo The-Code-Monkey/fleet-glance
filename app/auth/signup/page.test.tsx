@@ -5,7 +5,7 @@ import SignupPage from "./page"
 
 const signupPaymentFormMock = vi.hoisted(() => vi.fn(() => null))
 
-vi.mock("@/app/components/signup-payment-form", () => ({ // eslint-disable-next-line @typescript-eslint/naming-convention
+vi.mock("@/app/components/signup-payment-form", () => ({
 SignupPaymentForm: signupPaymentFormMock }))
 
 describe("SignupPage", () => {

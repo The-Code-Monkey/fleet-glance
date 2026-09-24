@@ -6,10 +6,8 @@ function DashboardSkeleton() {
           <span className="flex h-8 w-8 items-center justify-center rounded bg-blue-600 font-bold text-white">
             F
           </span>
-          <div>
             <strong className="block text-sm font-medium text-gray-900">FleetGlance</strong>
             <small className="block text-xs text-gray-500">Vehicle operations</small>
-          </div>
         </div>
 
         <nav aria-label="Primary navigation" className="mt-6 flex flex-col gap-4">

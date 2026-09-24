@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
-import Stripe from "stripe";
+import { Stripe } from "stripe";
+
+import { env } from "@/lib/env";
 
 export async function GET(request: Request) {
   const sessionId = new URL(request.url).searchParams.get("session_id");
-  const secretKey = process.env.STRIPE_SECRET_KEY;
+  const secretKey = env("STRIPE_SECRET_KEY");
 
   if (!sessionId || !secretKey) {
     return NextResponse.json({ isPaid: false }, { status: 400 });

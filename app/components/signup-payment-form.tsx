@@ -64,10 +64,8 @@ function SignupPaymentForm() {
       <section className="auth-card paywall-card">
         <a className="brand auth-brand" href="/">
           <span className="brand-mark">F</span>
-          <div>
             <strong>FleetGlance</strong>
             <small>Vehicle operations</small>
-          </div>
         </a>
         <div className="auth-copy">
           <p className="eyebrow">Fleet compliance, without the chase</p>
@@ -128,13 +126,11 @@ function SignupPaymentForm() {
           onClick={handleEnterpriseClick}
           type="button"
         >
-          <span>
             <strong>Enterprise</strong>
             <small>
               Everything in Pro, plus direct API access, bulk CSV scheduling, custom reporting and a dedicated account
               manager.
             </small>
-          </span>
           <span className="enterprise-link">
             Contact us for a tailored quote <b>→</b>
           </span>

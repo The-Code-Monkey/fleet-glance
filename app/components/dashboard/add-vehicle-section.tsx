@@ -9,11 +9,9 @@ export function AddVehicleSection({
 }) {
   return (
     <section className="add-section" id="add-vehicle">
-      <div>
-        <p className="eyebrow">New vehicle</p>
+      <p className="eyebrow">New vehicle</p>
         <h2>Add to your fleet</h2>
         <p>Enter a registration to check its DVSA record.</p>
-      </div>
       <form onSubmit={addVehicle}>
         <label htmlFor="registration">Vehicle registration</label>
         <div className="form-row">

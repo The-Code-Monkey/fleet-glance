@@ -1,6 +1,6 @@
 import type { Vehicle, VehicleStatus } from "./types";
 
-export function FleetTable({
+function FleetTable({
   notice,
   onRefresh,
   vehicles,
@@ -12,10 +12,8 @@ export function FleetTable({
   return (
     <section className="fleet-section">
       <div className="section-heading">
-        <div>
-          <h2>Your fleet</h2>
+        <h2>Your fleet</h2>
           <p>Live compliance status for all registered vehicles.</p>
-        </div>
         <button className="secondary-button" onClick={onRefresh} type="button">
           ↻ Refresh data
         </button>
@@ -70,13 +68,19 @@ export function FleetTable({
   );
 }
 
-function Status({ value }: { readonly value: VehicleStatus }) {
-  const tone = value === "Valid" ? "success" : value === "Due soon" ? "warning" : "danger";
+const STATUS_TONES: Record<VehicleStatus, string> = {
+  "Due soon": "warning",
+  Expired: "danger",
+  Valid: "success",
+};
 
+function Status({ value }: { readonly value: VehicleStatus }) {
   return (
-    <span data-status={tone}>
+    <span data-status={STATUS_TONES[value]}>
       <i aria-hidden="true" />
       {value}
     </span>
   );
 }
+
+export { FleetTable };

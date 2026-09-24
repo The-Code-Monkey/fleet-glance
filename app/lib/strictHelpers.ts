@@ -10,5 +10,5 @@ function isDefined<Value>(value: Value | null | undefined): value is Value {
   return value !== null && value !== undefined;
 }
 
-// eslint-disable-next-line import/no-unused-modules
+
 export { assertString, isDefined };

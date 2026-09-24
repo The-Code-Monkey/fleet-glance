@@ -5,7 +5,7 @@ import LoginPage from "./page"
 
 const authFormMock = vi.hoisted(() => vi.fn(() => null))
 
-vi.mock("@/app/components/auth-form", () => ({ // eslint-disable-next-line @typescript-eslint/naming-convention
+vi.mock("@/app/components/auth-form", () => ({
 AuthForm: authFormMock }))
 
 describe("LoginPage", () => {

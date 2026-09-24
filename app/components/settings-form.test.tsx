@@ -1,7 +1,7 @@
-/* eslint-disable react/jsx-props-no-spreading */
+
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { vi } from "vitest"
+import { vi } from "vitest";
 
 import { SettingsForm } from "./settings-form";
 
@@ -25,7 +25,9 @@ function section(name: string) {
 
 describe("SettingsForm", () => {
   beforeEach(() => {
-    Object.values(actionsMock).forEach((mock) => mock.mockReset());
+    Object.values(actionsMock).forEach((mock) => {
+      mock.mockReset();
+    });
   });
 
   it("renders every settings section", () => {

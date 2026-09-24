@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     "UK business fleet management",
   ],
 
-  // eslint-disable-next-line compat/compat
+
   metadataBase: new URL("https://fleetglance.co.uk"),
 
   openGraph: {
@@ -33,9 +33,9 @@ export const metadata: Metadata = {
 
 
   robots: {
-    // eslint-disable-next-line @typescript-eslint/naming-convention
+
     follow: true,
-    // eslint-disable-next-line @typescript-eslint/naming-convention
+
     index: true,
   },
 

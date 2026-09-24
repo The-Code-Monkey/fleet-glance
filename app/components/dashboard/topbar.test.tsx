@@ -16,17 +16,17 @@ vi.mock("@/lib/supabase/client", () => ({
 }))
 
 function stubLocation() {
-  const original = globalThis.location
+  const { location: original } = globalThis
 
   Object.defineProperty(globalThis, "location", {
      
 
-    // eslint-disable-next-line @typescript-eslint/naming-convention -- external wire contract (cannot rename)
+
     configurable: true,
     value: { ...original, assign: assignMock },
      
 
-    // eslint-disable-next-line @typescript-eslint/naming-convention -- external wire contract (cannot rename)
+
     writable: true,
   })
 }

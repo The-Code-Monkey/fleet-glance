@@ -4,7 +4,7 @@ import { type FormEvent, useState } from "react";
 
 import { createClient } from "@/lib/supabase/client";
 
-export function PasswordResetForm({ mode }: { readonly mode: "request" | "update" }) {
+function PasswordResetForm({ mode }: { readonly mode: "request" | "update" }) {
   const supabase = createClient();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -12,6 +12,7 @@ export function PasswordResetForm({ mode }: { readonly mode: "request" | "update
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
+  const submitLabel = !isLoading && mode === "request" ? "Email me a reset link" : "Update password";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -122,7 +123,7 @@ export function PasswordResetForm({ mode }: { readonly mode: "request" | "update
             </>
           )}
           <button className="primary-button auth-submit" disabled={isLoading} type="submit">
-            {isLoading ? "Please wait…" : mode === "request" ? "Email me a reset link" : "Update password"}
+            {isLoading ? "Please wait…" : submitLabel}
           </button>
           {message && (
             <p className="auth-message" role="status">
@@ -138,22 +139,22 @@ export function PasswordResetForm({ mode }: { readonly mode: "request" | "update
   );
 }
 
-export function PasswordResetPage() {
-  return <PasswordResetForm mode="request" />;
-}
-
-export function PasswordUpdatePage() {
-  return <PasswordResetForm mode="update" />;
-}
-
 function AuthBrand() {
   return (
     <a className="brand auth-brand" href="/">
       <span className="brand-mark">F</span>
-      <div>
         <strong>FleetGlance</strong>
         <small>Vehicle operations</small>
-      </div>
     </a>
   );
 }
+
+function PasswordResetPage() {
+  return <PasswordResetForm mode="request" />;
+}
+
+function PasswordUpdatePage() {
+  return <PasswordResetForm mode="update" />;
+}
+
+export { PasswordResetForm, PasswordResetPage, PasswordUpdatePage };

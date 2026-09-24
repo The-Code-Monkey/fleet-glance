@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { LegalShell } from "@/app/components/legal-shell";
 
-// eslint-disable-next-line import/no-unused-modules
+
 export const metadata: Metadata = {
   description: "How FleetGlance uses cookies and similar technologies.",
   title: "Cookie Policy",

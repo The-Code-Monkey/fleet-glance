@@ -1,22 +1,24 @@
 import { afterEach, beforeEach,  vi } from "vitest";
 
+import { env } from "@/lib/env";
+
 import { linkStripeAccount, startFleetGlanceCheckout } from "./stripe";
 
 const { createSessionMock, customersListMock, retrieveMock, stripeMock } = vi.hoisted(() => {
   const createSessionMock = vi.fn();
   const retrieveMock = vi.fn();
   const customersListMock = vi.fn();
-  const stripeMock = vi.fn(function () {
-    return {
-      checkout: { sessions: { create: createSessionMock, retrieve: retrieveMock } },
-      customers: { list: customersListMock },
-    };
-  });
+  const stripeMock = vi.fn(function stripeFactory() {
+      return {
+        checkout: { sessions: { create: createSessionMock, retrieve: retrieveMock } },
+        customers: { list: customersListMock },
+      };
+    });
 
   return { createSessionMock, customersListMock, retrieveMock, stripeMock };
 });
 
-vi.mock("stripe", () => ({ default: stripeMock }));
+vi.mock("stripe", () => ({ Stripe: stripeMock }));
 
 const { adminFromMock, setDefaultAdminFrom, updateMock } = vi.hoisted(() => {
   const updateMock = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) });
@@ -45,7 +47,7 @@ const { adminFromMock, setDefaultAdminFrom, updateMock } = vi.hoisted(() => {
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ from: adminFromMock }) }));
 
 describe("startFleetGlanceCheckout", () => {
-  const originalKey = process.env.STRIPE_SECRET_KEY;
+  const originalKey = env("STRIPE_SECRET_KEY");
 
   beforeEach(() => {
     process.env.STRIPE_SECRET_KEY = "sk_test_123";
@@ -79,7 +81,7 @@ describe("startFleetGlanceCheckout", () => {
     expect(url).toBe("https://checkout.stripe.com/c/pay/abc");
     expect(stripeMock).toHaveBeenCalledWith("sk_test_123");
 
-    const parameters = createSessionMock.mock.calls[0]![0];
+    const [parameters] = createSessionMock.mock.calls[0]!;
 
     expect(parameters.mode).toBe("subscription");
     expect(parameters.line_items[0].price_data.unit_amount).toBe(500);
@@ -96,7 +98,7 @@ describe("startFleetGlanceCheckout", () => {
   it("bills extra vehicles above 5 at the standard rate", async () => {
     await startFleetGlanceCheckout("standard", "monthly", 7);
 
-    const parameters = createSessionMock.mock.calls[0]![0];
+    const [parameters] = createSessionMock.mock.calls[0]!;
 
     expect(parameters.line_items[0].price_data.unit_amount).toBe(500 + 2 * 200);
   });
@@ -104,7 +106,7 @@ describe("startFleetGlanceCheckout", () => {
   it("ignores negative vehicle counts for pricing", async () => {
     await startFleetGlanceCheckout("standard", "monthly", 2);
 
-    const parameters = createSessionMock.mock.calls[0]![0];
+    const [parameters] = createSessionMock.mock.calls[0]!;
 
     expect(parameters.line_items[0].price_data.unit_amount).toBe(500);
   });
@@ -112,7 +114,7 @@ describe("startFleetGlanceCheckout", () => {
   it("applies the yearly multiplier (12 months at 5% off)", async () => {
     await startFleetGlanceCheckout("standard", "yearly", 10);
 
-    const parameters = createSessionMock.mock.calls[0]![0];
+    const [parameters] = createSessionMock.mock.calls[0]!;
 
     expect(parameters.line_items[0].price_data.unit_amount).toBe(5700 + Math.round(5 * 200 * 11.4));
     expect(parameters.line_items[0].price_data.recurring.interval).toBe("year");
@@ -122,7 +124,7 @@ describe("startFleetGlanceCheckout", () => {
   it("uses the higher pro extra-vehicle rate", async () => {
     await startFleetGlanceCheckout("pro", "monthly", 8);
 
-    const parameters = createSessionMock.mock.calls[0]![0];
+    const [parameters] = createSessionMock.mock.calls[0]!;
 
     expect(parameters.line_items[0].price_data.unit_amount).toBe(1200 + 3 * 400);
   });
@@ -142,7 +144,7 @@ describe("linkStripeAccount", () => {
   });
 
   afterEach(() => {
-    const originalKey = process.env.ERROR_KEY;
+    const originalKey = env("ERROR_KEY");
 
     if (originalKey === undefined) {
       delete process.env.STRIPE_SECRET_KEY;

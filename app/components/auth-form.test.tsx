@@ -1,4 +1,4 @@
-/* eslint-disable compat/compat, @typescript-eslint/naming-convention, camelcase, @typescript-eslint/prefer-destructuring, @typescript-eslint/no-unsafe-member-access */
+
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -26,7 +26,7 @@ vi.mock("@/app/actions/stripe", () => ({
 }));
 
 function stubLocation() {
-  const original = globalThis.location;
+  const { location: original } = globalThis;
 
   Object.defineProperty(globalThis, "location", {
      
@@ -194,8 +194,8 @@ describe("AuthForm", () => {
     let resolve: (value: { data: { session: null }; error: null }) => void;
 
     supabaseMock.auth.signInWithPassword.mockReturnValue(
-      new Promise((r) => {
-        resolve = r;
+      new Promise((resolver) => {
+        resolve = resolver;
       })
     );
     render(<AuthForm mode="login" />);
