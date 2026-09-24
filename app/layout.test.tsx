@@ -1,28 +1,34 @@
-import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import RootLayout, { metadata, viewport } from './layout'
+import { render, screen } from "@testing-library/react";
+import { vi } from "vitest";
 
-const AnalyticsMock = vi.hoisted(() => vi.fn(() => <div data-testid="analytics" />))
+import RootLayout, { metadata, viewport } from "./layout";
 
-vi.mock('@vercel/analytics/next', () => ({ Analytics: AnalyticsMock }))
+const analyticsMock = vi.hoisted(() => vi.fn(() => <div aria-label="analytics" />));
 
-vi.mock('./globals.css', () => ({}))
+// eslint-disable-next-line @typescript-eslint/naming-convention
+vi.mock("@vercel/analytics/next", () => ({ Analytics: analyticsMock }));
 
-describe('RootLayout', () => {
-  it('renders children inside an English document with analytics', () => {
-    render(<RootLayout><p>Dashboard content</p></RootLayout>)
-    expect(document.documentElement).toHaveAttribute('lang', 'en')
-    expect(screen.getByText('Dashboard content')).toBeInTheDocument()
-    expect(screen.getByTestId('analytics')).toBeInTheDocument()
-  })
+vi.mock("./globals.css", () => ({}));
 
-  it('configures defaults for metadata and viewport', () => {
+describe("RootLayout", () => {
+  it("renders children inside an English document with analytics", () => {
+    render(
+      <RootLayout>
+        <p>Dashboard content</p>
+      </RootLayout>
+    );
+    expect(document.documentElement).toHaveAttribute("lang", "en");
+    expect(screen.getByText("Dashboard content")).toBeInTheDocument();
+    expect(screen.getByLabelText("analytics")).toBeInTheDocument();
+  });
+
+  it("configures defaults for metadata and viewport", () => {
+    expect(metadata.description).toContain("MOTs");
     expect(metadata).toMatchObject({
-      title: { default: 'FleetGlance | Fleet Management for UK Businesses', template: '%s | FleetGlance' },
-      description: expect.stringContaining('MOTs'),
-    })
-    expect(metadata.openGraph).toMatchObject({ siteName: 'FleetGlance', locale: 'en_GB' })
-    expect(metadata.twitter).toMatchObject({ card: 'summary_large_image' })
-    expect(viewport).toMatchObject({ colorScheme: 'light', themeColor: '#f4f5f0' })
-  })
-})
+      title: { default: "FleetGlance | Fleet Management for UK Businesses", template: "%s | FleetGlance" },
+    });
+    expect(metadata.openGraph).toMatchObject({ locale: "en_GB", siteName: "FleetGlance" });
+    expect(metadata.twitter).toMatchObject({ card: "summary_large_image" });
+    expect(viewport).toMatchObject({ colorScheme: "light", themeColor: "#f4f5f0" });
+  });
+});

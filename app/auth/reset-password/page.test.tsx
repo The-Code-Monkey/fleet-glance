@@ -1,14 +1,16 @@
-import { describe, expect, it, vi } from 'vitest'
-import { render } from '@testing-library/react'
-import ResetPasswordPage from './page'
+import { render } from "@testing-library/react"
+import { vi } from "vitest"
 
-const PasswordUpdatePageMock = vi.hoisted(() => vi.fn(() => null))
+import ResetPasswordPage from "./page"
 
-vi.mock('@/app/components/password-reset-form', () => ({ PasswordUpdatePage: PasswordUpdatePageMock }))
+const passwordUpdatePageMock = vi.hoisted(() => vi.fn(() => null))
 
-describe('ResetPasswordPage', () => {
-  it('renders the update-password form', () => {
+vi.mock("@/app/components/password-reset-form", () => ({ // eslint-disable-next-line @typescript-eslint/naming-convention
+PasswordUpdatePage: passwordUpdatePageMock }))
+
+describe("ResetPasswordPage", () => {
+  it("renders the update-password form", () => {
     render(<ResetPasswordPage />)
-    expect(PasswordUpdatePageMock).toHaveBeenCalledTimes(1)
+    expect(passwordUpdatePageMock).toHaveBeenCalledTimes(1)
   })
 })

@@ -7,6 +7,7 @@ This project follows the **Ponytail Development Methodology**—a lazy senior de
 ## 1. Core Principles (The Ponytail Ladder)
 
 Before writing any line of code, ask these questions in order:
+
 1. **YAGNI (You Aren't Gonna Need It):** Does this feature or abstraction need to exist at all? Challenge requirements before building.
 2. **Standard Library (stdlib):** Can the language's native APIs/features do this without extra libraries?
 3. **Native Platform:** Can the platform (Next.js, React, native CSS/Tailwind) do this natively?
@@ -34,6 +35,7 @@ When you deliberately cut a corner to simplify implementation, you **must** docu
 ## 3. Technology Stack Alignment & Component Ownership
 
 Ensure all code aligns with the existing tech stack and standard patterns:
+
 - **Framework:** Next.js 16 (App Router) & React 19.
 - **Styling:** Tailwind CSS v4 and native CSS/animations (`tw-animate-css`).
 - **Database/Auth:** Supabase (`@supabase/supabase-js`, `@supabase/ssr`).
@@ -50,13 +52,17 @@ Avoid adding new dependencies unless absolutely unavoidable. Check existing impo
 When interacting with the codebase, the developer/agent can use or simulate the following commands:
 
 ### `/ponytail`
-*Switch intensity level (lite | full | ultra | off)*
+
+_Switch intensity level (lite | full | ultra | off)_
+
 - **lite:** Build what is asked, name the lazier alternative in one line.
 - **full (Default):** Run the complete ponytail ladder (YAGNI -> stdlib -> native -> shrink -> minimum).
 - **ultra:** Deletion before addition; heavily challenges requirements before implementing them.
 
 ### `/ponytail-review`
-*Review current changes for over-engineering only (not correctness)*
+
+_Review current changes for over-engineering only (not correctness)_
+
 - Scan diff or changes and output findings one line per finding:
   `L<line>: <tag> <what to cut>. <replacement>.`
 - **Tags:**
@@ -68,13 +74,17 @@ When interacting with the codebase, the developer/agent can use or simulate the 
 - End with net lines removable.
 
 ### `/ponytail-audit`
-*Audit the entire repository for over-engineering (scan whole tree)*
+
+_Audit the entire repository for over-engineering (scan whole tree)_
+
 - One line per finding, ranked by biggest cut first:
   `<tag> <what to cut>. <replacement>. [path]`
 - End with net lines and dependencies removable.
 
 ### `/ponytail-debt`
-*Harvest ponytail debt ledger*
+
+_Harvest ponytail debt ledger_
+
 - Runs `grep -rnE '(#|//) ?ponytail:' .`, skipping `node_modules`, `.next`, `.git`, etc.
 - Groups by file and outputs:
   `<file>:<line>, <what was simplified>. ceiling: <limit>. upgrade: <trigger>.`
@@ -82,7 +92,9 @@ When interacting with the codebase, the developer/agent can use or simulate the 
 - End with the total count and count of `no-trigger` markers.
 
 ### `/ponytail-gain`
-*Show measured ponytail impact scorecard*
+
+_Show measured ponytail impact scorecard_
+
 - Report the general ponytail benchmark stats compared to no-skill AI generation:
   - **Lines of code:** 80-94% reduction (6-20% of original).
   - **Cost:** 47-77% reduction.

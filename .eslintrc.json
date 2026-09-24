@@ -1,0 +1,175 @@
+{
+  "extends": [
+    "hardcore",
+    "hardcore/react",
+    "hardcore/react-performance",
+    "hardcore/react-testing-library",
+    "hardcore/ts"
+  ],
+  "plugins": [
+    "n"
+  ],
+  "root": true,
+  "rules": {
+    "putout/putout": "off",
+    "react/jsx-no-leaked-render": "off",
+    "@typescript-eslint/naming-convention": [
+      "error",
+      {
+        "selector": [
+          "function"
+        ],
+        "format": [
+          "UPPER_CASE"
+        ],
+        "filter": {
+          "regex": "^(GET|POST)$",
+          "match": true
+        }
+      },
+      {
+        "selector": [
+          "objectLiteralProperty"
+        ],
+        "format": [
+          "UPPER_CASE"
+        ],
+        "filter": {
+          "regex": "^(CRON_SECRET|RESEND_API_KEY|RESEND_EMAIL_DOMAIN|STRIPE_SECRET_KEY|Authorization)$",
+          "match": true
+        }
+      },
+      {
+        "selector": [
+          "objectLiteralProperty"
+        ],
+        "format": [
+          "snake_case"
+        ],
+        "filter": {
+          "regex": "^[a-z][a-z0-9_]*(_[a-z0-9]+)+$",
+          "match": true
+        }
+      },
+      {
+        "selector": "default",
+        "format": [
+          "strictCamelCase"
+        ]
+      },
+      {
+        "selector": [
+          "function",
+          "import"
+        ],
+        "format": [
+          "strictCamelCase",
+          "StrictPascalCase"
+        ]
+      },
+      {
+        "selector": [
+          "typeLike",
+          "enumMember"
+        ],
+        "format": [
+          "StrictPascalCase"
+        ]
+      },
+      {
+        "selector": [
+          "variable",
+          "parameter",
+          "accessor"
+        ],
+        "types": [
+          "boolean"
+        ],
+        "format": [
+          "PascalCase"
+        ],
+        "prefix": [
+          "is",
+          "has",
+          "are",
+          "can",
+          "should",
+          "did",
+          "will"
+        ]
+      },
+      {
+        "selector": [
+          "objectLiteralProperty"
+        ],
+        "format": null,
+        "modifiers": [
+          "requiresQuotes"
+        ]
+      },
+      {
+        "selector": [
+          "property"
+        ],
+        "types": [
+          "boolean"
+        ],
+        "format": [
+          "PascalCase"
+        ],
+        "prefix": [
+          "is",
+          "has",
+          "are",
+          "can",
+          "should",
+          "did",
+          "will"
+        ],
+        "filter": {
+          "regex": "^(allowfullscreen|allowFullScreen|async|autofocus|autoFocus|autoplay|autoPlay|checked|defaultChecked|contenteditable|contentEditable|controls|default|defer|disabled|draggable|formnovalidate|formNoValidate|hidden|inert|ismap|itemscope|itemScope|loop|multiple|muted|nomodule|noModule|novalidate|noValidate|open|playsinline|playsInline|readonly|readOnly|required|reversed|selected|spellcheck|spellCheck)$",
+          "match": false
+        }
+      }
+    ]
+  },
+  "ignorePatterns": [
+    ".next/",
+    "node_modules/",
+    "coverage/",
+    ".git/"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "app/api/**",
+        "app/actions/**",
+        "lib/**",
+        "scripts/**"
+      ],
+      "env": {
+        "node": true
+      },
+      "rules": {
+        "n/no-process-env": "off"
+      }
+    },
+    {
+      "files": [
+        "**/*.test.ts",
+        "**/*.test.tsx"
+      ],
+      "env": {
+        "jest": true,
+        "browser": true
+      },
+      "extends": [
+        "hardcore/react-testing-library"
+      ]
+    }
+  ],
+  "parser": "@typescript-eslint/parser",
+  "parserOptions": {
+    "project": "./tsconfig.json"
+  }
+}

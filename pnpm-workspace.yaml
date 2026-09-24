@@ -1,5 +1,11 @@
 pmOnFail: ignore
 
 minimumReleaseAgeExclude:
-  - '@next/*'
+  - "@next/*"
   - next
+
+allowBuilds:
+  unrs-resolver: true
+
+overrides:
+  typescript: 6.0.2
