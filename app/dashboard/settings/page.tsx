@@ -1,31 +1,45 @@
-import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
-import { Sidebar } from '@/app/components/dashboard/sidebar'
-import { SettingsForm } from '@/app/components/settings-form'
+import { redirect } from "next/navigation";
+
+import { Sidebar } from "@/app/components/dashboard/sidebar";
+import { SettingsForm } from "@/app/components/settings-form";
+import { createClient } from "@/lib/supabase/server";
 
 export default async function SettingsPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user?.id) redirect('/auth/login')
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
-  const { data: profile } = await supabase.from('profiles').select('email, account_id').eq('id', user.id).single()
-  const { data: account } = profile?.account_id
-    ? await supabase.from('accounts').select('name, account_type, stripe_customer_id, cancelled_at').eq('id', profile.account_id).single()
-    : { data: null }
+  if (user?.id === undefined || user.id === "") {
+    redirect("/auth/login");
+  }
+
+  const { data: profile } = await supabase.from("profiles").select("email, accountId:account_id").eq("id", user.id).single();
+  const { data: account } =
+    profile?.accountId !== undefined && profile.accountId !== null && profile.accountId !== ""
+      ? await supabase
+          .from("accounts")
+          .select("name, accountType:account_type, stripeCustomerId:stripe_customer_id, cancelledAt:cancelled_at")
+          .eq("id", profile.accountId)
+          .single()
+      : { data: null };
 
   return (
     <div className="app-shell">
       <Sidebar active="settings" />
       <main className="main-content">
-        <header className="topbar"><div><p className="eyebrow">Account</p><h1>Settings</h1></div></header>
+        <header className="topbar">
+          <p className="eyebrow">Account</p>
+            <h1>Settings</h1>
+        </header>
         <SettingsForm
-          email={profile?.email ?? ''}
-          accountName={account?.name ?? ''}
-          plan={account?.account_type ?? 'standard'}
-          cancelled={Boolean(account?.cancelled_at)}
-          hasBilling={Boolean(account?.stripe_customer_id)}
+          accountName={typeof account?.name === "string" ? account.name : ""}
+          email={typeof profile?.email === "string" ? profile.email : ""}
+          hasBilling={Boolean(account?.stripeCustomerId)}
+          isCancelled={Boolean(account?.cancelledAt)}
+          plan={typeof account?.accountType === "string" ? account.accountType : "standard"}
         />
       </main>
     </div>
-  )
+  );
 }

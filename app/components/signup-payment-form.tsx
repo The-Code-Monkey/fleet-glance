@@ -1,28 +1,177 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { startFleetGlanceCheckout } from '@/app/actions/stripe'
+import { type ChangeEvent, type MouseEvent, useCallback, useState } from "react";
 
-export function SignupPaymentForm() {
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [plan, setPlan] = useState<'standard' | 'pro'>('standard')
-  const [billing, setBilling] = useState<'monthly' | 'yearly'>('monthly')
-  const [vehicleCount, setVehicleCount] = useState(5)
-  const base = plan === 'standard' ? (billing === 'monthly' ? 5 : 57) : (billing === 'monthly' ? 12 : 136.8)
-  const extra = plan === 'standard' ? 2 : 4
-  const total = base + Math.max(0, vehicleCount - 5) * extra * (billing === 'yearly' ? 11.4 : 1)
+import { startFleetGlanceCheckout } from "@/app/actions/stripe";
+import { BASE_PRICES, BASE_VEHICLE_ALLOWANCE, BILLING_MULTIPLIER, DECIMAL_PLACES, ENTERPRISE_MAILTO, EXTRA_RATES, MAX_VEHICLE_COUNT, MIN_VEHICLE_COUNT } from "@/lib/constants";
 
-  async function checkout() {
-    setLoading(true)
-    setError('')
-    try {
-      window.location.assign(await startFleetGlanceCheckout(plan, billing, vehicleCount))
-    } catch {
-      setError('Checkout is temporarily unavailable. Please try again.')
-      setLoading(false)
-    }
-  }
+type BasePricesType = keyof typeof BASE_PRICES;
 
-  return <main className="auth-shell"><section className="auth-card paywall-card"><a className="brand auth-brand" href="/"><span className="brand-mark">F</span><div><strong>FleetGlance</strong><small>Vehicle operations</small></div></a><div className="auth-copy"><p className="eyebrow">Fleet compliance, without the chase</p><h1>Start with your fleet.</h1><p>Choose your plan and complete payment to create your FleetGlance account.</p></div><div className="billing-toggle" role="group" aria-label="Billing cycle"><button type="button" className={billing === 'monthly' ? 'selected' : ''} onClick={() => setBilling('monthly')}>Monthly</button><button type="button" className={billing === 'yearly' ? 'selected' : ''} onClick={() => setBilling('yearly')}>Yearly <small>5% off</small></button></div><div className="tier-grid"><button type="button" className={`tier-option ${plan === 'standard' ? 'selected' : ''}`} onClick={() => setPlan('standard')}><strong>Standard</strong><span>Email alerts &amp; core tracking</span><b>£{billing === 'monthly' ? '5.00' : '57.00'}<small> / {billing === 'monthly' ? 'month' : 'year'}</small></b></button><button type="button" className={`tier-option ${plan === 'pro' ? 'selected' : ''}`} onClick={() => setPlan('pro')}><strong>Pro</strong><span>SMS, multiple users &amp; documents</span><b>£{billing === 'monthly' ? '12.00' : '136.80'}<small> / {billing === 'monthly' ? 'month' : 'year'}</small></b></button></div><button className="enterprise-card" type="button" onClick={() => window.location.href = 'mailto:hello@fleetglance.co.uk?subject=Enterprise%20FleetGlance%20quote'}><span><strong>Enterprise</strong><small>Everything in Pro, plus direct API access, bulk CSV scheduling, custom reporting and a dedicated account manager.</small></span><span className="enterprise-link">Contact us for a tailored quote <b>→</b></span></button><label className="vehicle-count" htmlFor="vehicle-count">How many vehicles? <input id="vehicle-count" type="number" min={1} max={500} value={vehicleCount} onChange={(event) => setVehicleCount(Number(event.target.value) || 1)} /></label><button className="primary-button auth-submit" type="button" onClick={checkout} disabled={loading}>{loading ? 'Opening secure checkout…' : `Continue for £${total.toFixed(2)} / ${billing === 'monthly' ? 'month' : 'year'}`}</button>{error && <p className="auth-message" role="alert">{error}</p>}<p className="auth-switch"><a href="/auth/login">Already have an account? Sign in</a></p></section></main>
+type BillingMultiplierType = keyof typeof BILLING_MULTIPLIER;
+
+function calculateTotal(plan: BasePricesType, billing: BillingMultiplierType, vehicleCount: number): number {
+  const { [plan]: setPlan } = BASE_PRICES;
+  const { [billing]: base } = setPlan;
+
+  const { [plan]: extraRate } = EXTRA_RATES;
+  const { [billing]: multiplier } = BILLING_MULTIPLIER;
+  const extraVehicles = Math.max(0, vehicleCount - BASE_VEHICLE_ALLOWANCE);
+
+  return base + extraVehicles * extraRate * multiplier;
+}
+
+function SignupPaymentForm() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [plan, setPlan] = useState<BasePricesType>("standard");
+  const [billing, setBilling] = useState<BillingMultiplierType>("monthly");
+  const [vehicleCount, setVehicleCount] = useState(BASE_VEHICLE_ALLOWANCE);
+
+  const total = calculateTotal(plan, billing, vehicleCount);
+
+  const handleSetBilling = useCallback((event: MouseEvent<HTMLButtonElement>) => {
+    setBilling(event.currentTarget.id as BillingMultiplierType)
+  }, [])
+
+  const handleSetPlan = useCallback((event: MouseEvent<HTMLButtonElement>) => {
+    setPlan(event.currentTarget.id as BasePricesType);
+  }, [])
+
+  const handleEnterpriseClick = useCallback(() => {
+    globalThis.location.assign(ENTERPRISE_MAILTO);
+  }, []);
+
+  const handleVehicleCountChange = useCallback((event: Readonly<ChangeEvent<HTMLInputElement>>) => {
+    setVehicleCount(Number(event.target.value) || MIN_VEHICLE_COUNT);
+  }, []);
+
+  const handleCheckoutClick = useCallback(() => {
+    setIsLoading(true);
+    setError("");
+
+    startFleetGlanceCheckout(plan, billing, vehicleCount)
+      .then((checkoutUrl) => {
+        globalThis.location.assign(checkoutUrl);
+      })
+      .catch(() => {
+        setError("Checkout is temporarily unavailable. Please try again.");
+        setIsLoading(false);
+      });
+  }, [billing, plan, vehicleCount]);
+
+  return (
+    <main className="auth-shell">
+      <section className="auth-card paywall-card">
+        <a className="brand auth-brand" href="/">
+          <span className="brand-mark">F</span>
+          <div>
+            <strong>FleetGlance</strong>
+            <small>Vehicle operations</small>
+          </div>
+        </a>
+        <div className="auth-copy">
+          <p className="eyebrow">Fleet compliance, without the chase</p>
+          <h1>Start with your fleet.</h1>
+          <p>Choose your plan and complete payment to create your FleetGlance account.</p>
+        </div>
+
+        <fieldset aria-label="Billing cycle" className="billing-toggle">
+          <button
+            className={billing === "monthly" ? "selected" : ""}
+            id="monthly"
+            onClick={handleSetBilling}
+            type="button"
+          >
+            Monthly
+          </button>
+          <button
+            className={billing === "yearly" ? "selected" : ""}
+            id="yearly"
+            onClick={handleSetBilling}
+            type="button"
+          >
+            Yearly <small>5% off</small>
+          </button>
+        </fieldset>
+
+        <div className="tier-grid">
+          <button
+            className={`tier-option ${plan === "standard" ? "selected" : ""}`}
+            id="standard"
+            onClick={handleSetPlan}
+            type="button"
+          >
+            <strong>Standard</strong>
+            <span>Email alerts &amp; core tracking</span>
+            <b>
+              £{BASE_PRICES.standard[billing].toFixed(DECIMAL_PLACES)}
+              <small> / {billing === "monthly" ? "month" : "year"}</small>
+            </b>
+          </button>
+          <button
+            className={`tier-option ${plan === "pro" ? "selected" : ""}`}
+            id="pro"
+            onClick={handleSetPlan}
+            type="button"
+          >
+            <strong>Pro</strong>
+            <span>SMS, multiple users &amp; documents</span>
+            <b>
+              £{BASE_PRICES.pro[billing].toFixed(DECIMAL_PLACES)}
+              <small> / {billing === "monthly" ? "month" : "year"}</small>
+            </b>
+          </button>
+        </div>
+
+        <button
+          className="enterprise-card"
+          onClick={handleEnterpriseClick}
+          type="button"
+        >
+          <span>
+            <strong>Enterprise</strong>
+            <small>
+              Everything in Pro, plus direct API access, bulk CSV scheduling, custom reporting and a dedicated account
+              manager.
+            </small>
+          </span>
+          <span className="enterprise-link">
+            Contact us for a tailored quote <b>→</b>
+          </span>
+        </button>
+
+        <label className="vehicle-count" htmlFor="vehicle-count">
+          How many vehicles?{" "}
+          <input
+            id="vehicle-count"
+            max={MAX_VEHICLE_COUNT}
+            min={MIN_VEHICLE_COUNT}
+            onChange={handleVehicleCountChange}
+            type="number"
+            value={vehicleCount}
+          />
+        </label>
+
+        <button className="primary-button auth-submit" disabled={isLoading} onClick={handleCheckoutClick} type="button">
+          {isLoading
+            ? "Opening secure checkout…"
+            : `Continue for £${total.toFixed(DECIMAL_PLACES)} / ${billing === "monthly" ? "month" : "year"}`}
+        </button>
+
+        {Boolean(error) && (
+          <p className="auth-message" role="alert">
+            {error}
+          </p>
+        )}
+
+        <p className="auth-switch">
+          <a href="/auth/login">Already have an account? Sign in</a>
+        </p>
+      </section>
+    </main>
+  );
+}
+
+export {
+  SignupPaymentForm
 }

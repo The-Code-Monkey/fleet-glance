@@ -1,3 +1,51 @@
-export function BulkModal({ bulkPlates, setBulkPlates, addBulkVehicles, close }: { bulkPlates: string; setBulkPlates: (value: string) => void; addBulkVehicles: (event: React.FormEvent<HTMLFormElement>) => void; close: () => void }) {
-  return <div className="modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) close() }}><section className="bulk-modal" role="dialog" aria-modal="true" aria-labelledby="bulk-title"><button className="modal-close" type="button" aria-label="Close bulk vehicle dialog" onClick={close}>×</button><p className="eyebrow">Fleet import</p><h2 id="bulk-title">Add bulk VRMs</h2><p>Paste registrations separated by commas or one per line. We&apos;ll check each one with DVSA.</p><form onSubmit={addBulkVehicles}><label htmlFor="bulk-registrations">Vehicle registrations</label><textarea id="bulk-registrations" value={bulkPlates} onChange={event => setBulkPlates(event.target.value)} rows={6} /><div className="modal-actions"><button className="secondary-button" type="button" onClick={close}>Cancel</button><button className="primary-button" type="submit">Check &amp; add vehicles</button></div></form></section></div>
+export function BulkModal({
+  addBulkVehicles,
+  bulkPlates,
+  close,
+  setBulkPlates,
+}: {
+  readonly addBulkVehicles: (event: React.FormEvent<HTMLFormElement>) => void;
+  readonly bulkPlates: string;
+  readonly close: () => void;
+  readonly setBulkPlates: (value: string) => void;
+}) {
+  return (
+    <div
+      className="modal-backdrop"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          close();
+        }
+      }}
+      role="presentation"
+    >
+      <section aria-labelledby="bulk-title" aria-modal="true" className="bulk-modal" role="dialog">
+        <button aria-label="Close bulk vehicle dialog" className="modal-close" onClick={close} type="button">
+          ×
+        </button>
+        <p className="eyebrow">Fleet import</p>
+        <h2 id="bulk-title">Add bulk VRMs</h2>
+        <p>Paste registrations separated by commas or one per line. We&apos;ll check each one with DVSA.</p>
+        <form onSubmit={addBulkVehicles}>
+          <label htmlFor="bulk-registrations">Vehicle registrations</label>
+          <textarea
+            id="bulk-registrations"
+            onChange={(event) => {
+              setBulkPlates(event.target.value);
+            }}
+            rows={6}
+            value={bulkPlates}
+          />
+          <div className="modal-actions">
+            <button className="secondary-button" onClick={close} type="button">
+              Cancel
+            </button>
+            <button className="primary-button" type="submit">
+              Check &amp; add vehicles
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
 }

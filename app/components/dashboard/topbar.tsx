@@ -1,16 +1,63 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { useState } from "react";
 
-export function Topbar({ date, heading, accountName, accountInitial }: { date: string; heading: string; accountName: string; accountInitial: string }) {
-  const [open, setOpen] = useState(false)
+import { createClient } from "@/lib/supabase/client";
+
+export function Topbar({
+  accountInitial,
+  accountName,
+  date,
+  heading,
+}: {
+  readonly accountInitial: string;
+  readonly accountName: string;
+  readonly date: string;
+  readonly heading: string;
+}) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   async function signOut() {
-    const supabase = createClient()
-    await supabase.auth.signOut()
-    window.location.assign('/auth/login')
+    const supabase = createClient();
+
+    await supabase.auth.signOut();
+    globalThis.location.assign("/auth/login");
   }
 
-  return <header className="topbar"><div><p className="eyebrow">{date}</p><h1>{heading}</h1></div><div className="profile"><button className="profile-trigger" type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(value => !value)}><span className="avatar">{accountInitial}</span><span><strong>{accountName}</strong><small>Fleet manager</small></span><span aria-hidden="true">⌄</span></button>{open && <div className="profile-menu" role="menu"><a role="menuitem" href="/dashboard/settings">⚙ Account settings</a><button role="menuitem" type="button" onClick={signOut}>Log out</button></div>}</div></header>
+  return (
+    <header className="topbar">
+      <div>
+        <p className="eyebrow">{date}</p>
+        <h1>{heading}</h1>
+      </div>
+      <div className="profile">
+        <button
+          aria-expanded={isMenuOpen}
+          aria-haspopup="menu"
+          className="profile-trigger"
+          onClick={() => {
+            setIsMenuOpen((isOpen) => !isOpen);
+          }}
+          type="button"
+        >
+          <span className="avatar">{accountInitial}</span>
+          <span>
+            <strong>{accountName}</strong>
+            <small>Fleet manager</small>
+          </span>
+          <span aria-hidden="true">⌄</span>
+        </button>
+        {Boolean(isMenuOpen) && (
+          <div className="profile-menu" role="menu">
+            <a href="/dashboard/settings" role="menuitem">
+              ⚙ Account settings
+            </a>
+            <button onClick={signOut} role="menuitem" type="button">
+              Log out
+            </button>
+          </div>
+        )}
+      </div>
+    </header>
+  );
 }

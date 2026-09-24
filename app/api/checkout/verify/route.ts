@@ -1,19 +1,23 @@
-import { NextResponse } from 'next/server'
-import Stripe from 'stripe'
+import { NextResponse } from "next/server";
+import Stripe from "stripe";
 
 export async function GET(request: Request) {
-  const sessionId = new URL(request.url).searchParams.get('session_id')
-  const secretKey = process.env.STRIPE_SECRET_KEY
-  if (!sessionId || !secretKey) return NextResponse.json({ paid: false }, { status: 400 })
+  const sessionId = new URL(request.url).searchParams.get("session_id");
+  const secretKey = process.env.STRIPE_SECRET_KEY;
+
+  if (!sessionId || !secretKey) {
+    return NextResponse.json({ isPaid: false }, { status: 400 });
+  }
 
   try {
-    const stripe = new Stripe(secretKey)
-    const session = await stripe.checkout.sessions.retrieve(sessionId)
+    const stripe = new Stripe(secretKey);
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+
     return NextResponse.json({
-      paid: session.payment_status === 'paid',
       email: session.customer_details?.email ?? session.customer_email ?? null,
-    })
+      isPaid: session.payment_status === "paid",
+    });
   } catch {
-    return NextResponse.json({ paid: false }, { status: 400 })
+    return NextResponse.json({ isPaid: false }, { status: 400 });
   }
 }

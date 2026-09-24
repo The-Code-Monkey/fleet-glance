@@ -1,42 +1,45 @@
-import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import CreateAccountPage from './page'
+import { render } from "@testing-library/react"
+import { vi } from "vitest"
 
-const AuthFormMock = vi.hoisted(() => vi.fn(() => null))
+import CreateAccountPage from "./page"
 
-vi.mock('next/navigation', () => ({ redirect: redirectMock }))
+const authFormMock = vi.hoisted(() => vi.fn(() => null))
 
-const redirectMock = vi.hoisted(() => vi.fn(() => { throw new Error('NEXT_REDIRECT:missing email') }))
+vi.mock("next/navigation", () => ({ redirect: redirectMock }))
 
-vi.mock('@/app/components/auth-form', () => ({ AuthForm: AuthFormMock }))
+const redirectMock = vi.hoisted(() => vi.fn(() => { throw new Error("NEXT_REDIRECT:missing email") }))
 
-async function renderPage(email?: string) {
-  const element = await CreateAccountPage({ searchParams: Promise.resolve(email ? { email } : {}) })
-  return render(element)
-}
+vi.mock("@/app/components/auth-form", () => ({ // eslint-disable-next-line @typescript-eslint/naming-convention
+AuthForm: authFormMock }))
 
-describe('CreateAccountPage', () => {
+
+describe("CreateAccountPage", () => {
   beforeEach(() => {
     redirectMock.mockClear()
-    AuthFormMock.mockClear()
+    authFormMock.mockClear()
   })
 
-  it('redirects to the home page when no email is provided', async () => {
-    await expect(CreateAccountPage({ searchParams: Promise.resolve({}) })).rejects.toThrow('NEXT_REDIRECT')
-    expect(redirectMock).toHaveBeenCalledWith('/')
+  it("redirects to the home page when no email is provided", async () => {
+    await expect(CreateAccountPage({ searchParams: (async () => ({}))() })).rejects.toThrow("NEXT_REDIRECT")
+    expect(redirectMock).toHaveBeenCalledWith("/")
   })
 
-  it('passes the email and signup mode to AuthForm', async () => {
+  it("passes the email and signup mode to AuthForm", async () => {
     render(<div />)
-    const element = await CreateAccountPage({ searchParams: Promise.resolve({ email: 'fleet@company.co.uk' }) })
-    expect(AuthFormMock).not.toHaveBeenCalled()
-    expect(element.type).toBe(AuthFormMock)
-    expect(element.props).toEqual({ mode: 'signup', initialEmail: 'fleet@company.co.uk', sessionId: undefined })
+
+    const element = await (CreateAccountPage as any)({ searchParams: (async () => ({ email: "fleet@company.co.uk" }))() })
+
+    expect(authFormMock).not.toHaveBeenCalled()
+    expect(element.type).toBe(authFormMock)
+    expect(element.props).toEqual({ initialEmail: "fleet@company.co.uk", mode: "signup", sessionId: undefined })
   })
 
-  it('passes the checkout session id through to AuthForm', async () => {
+  it("passes the checkout session id through to AuthForm", async () => {
     render(<div />)
-    const element = await CreateAccountPage({ searchParams: Promise.resolve({ email: 'fleet@company.co.uk', session_id: 'cs_live_123' }) })
-    expect(element.props).toEqual({ mode: 'signup', initialEmail: 'fleet@company.co.uk', sessionId: 'cs_live_123' })
+
+    const element = await (CreateAccountPage as any)({ searchParams: (async () => ({ email: "fleet@company.co.uk", // eslint-disable-next-line @typescript-eslint/naming-convention, camelcase
+session_id: "cs_live_123" }))() })
+
+    expect(element.props).toEqual({ initialEmail: "fleet@company.co.uk", mode: "signup", sessionId: "cs_live_123" })
   })
 })
