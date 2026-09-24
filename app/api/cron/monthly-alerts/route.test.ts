@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach,  vi } from "vitest";
 
+import { env } from "@/lib/env";
+
 import { GET, POST } from "./route";
 
 const recipient = {
@@ -9,9 +11,9 @@ const recipient = {
 };
 
 describe("/api/cron/monthly-alerts", () => {
-  const originalCron = process.env.CRON_SECRET;
-  const originalApi = process.env.RESEND_API_KEY;
-  const originalDomain = process.env.RESEND_EMAIL_DOMAIN;
+  const originalCron = env("CRON_SECRET");
+  const originalApi = env("RESEND_API_KEY");
+  const originalDomain = env("RESEND_EMAIL_DOMAIN");
 
   beforeEach(() => {
     process.env.CRON_SECRET = "";
@@ -146,7 +148,7 @@ describe("/api/cron/monthly-alerts", () => {
 
       expect(fetchMock.mock.calls[0]![0]).toBe("https://api.resend.com/emails");
       expect(init.method).toBe("POST");
-      // eslint-disable-next-line @typescript-eslint/naming-convention
+
       expect(init.headers).toEqual({ Authorization: "Bearer re_key", "Content-Type": "application/json" });
 
       const payload = JSON.parse(init.body as string);

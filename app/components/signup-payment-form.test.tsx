@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/naming-convention, @typescript-eslint/require-await, @typescript-eslint/prefer-destructuring */
+
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -14,7 +14,7 @@ vi.mock("@/app/actions/stripe", () => ({
 }));
 
 function stubLocation() {
-  const original = globalThis.location;
+  const { location: original } = globalThis;
 
   Object.defineProperty(globalThis, "location", {
      
@@ -40,7 +40,7 @@ describe("SignupPaymentForm", () => {
     expect(screen.getByRole("heading", { name: "Start with your fleet." })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /StandardEmail/v })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /ProSMS/v })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Continue for £5.00 \/ month/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Continue for £5.00 \/ month/v })).toBeInTheDocument();
   });
 
   it("switches to yearly billing and updates the price", async () => {
@@ -48,7 +48,7 @@ describe("SignupPaymentForm", () => {
 
     render(<SignupPaymentForm />);
     await user.click(screen.getByRole("button", { name: /Yearly/v }));
-    expect(screen.getByRole("button", { name: /Continue for £57.00 \/ year/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Continue for £57.00 \/ year/v })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /ProSMS/v }));
     expect(screen.getByRole("button", { name: /Continue for £136\.80 \/ year/v })).toBeInTheDocument();
   });
@@ -59,7 +59,7 @@ describe("SignupPaymentForm", () => {
     const count = screen.getByLabelText(/How many vehicles/v);
 
     fireEvent.change(count, { target: { value: "7" } });
-    expect(screen.getByRole("button", { name: /Continue for £9.00 \/ month/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Continue for £9.00 \/ month/v })).toBeInTheDocument();
   });
 
   it("prices the pro plan on monthly billing", async () => {
@@ -67,7 +67,7 @@ describe("SignupPaymentForm", () => {
 
     render(<SignupPaymentForm />);
     await user.click(screen.getByRole("button", { name: /ProSMS/v }));
-    expect(screen.getByRole("button", { name: /Continue for £12.00 \/ month/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Continue for £12.00 \/ month/v })).toBeInTheDocument();
   });
 
   it("switches back to monthly billing from yearly", async () => {
@@ -75,9 +75,9 @@ describe("SignupPaymentForm", () => {
 
     render(<SignupPaymentForm />);
     await user.click(screen.getByRole("button", { name: /Yearly/v }));
-    expect(screen.getByRole("button", { name: /Continue for £57.00 \/ year/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Continue for £57.00 \/ year/v })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Monthly" }));
-    expect(screen.getByRole("button", { name: /Continue for £5.00 \/ month/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Continue for £5.00 \/ month/v })).toBeInTheDocument();
   });
 
   it("falls back to the base price when the vehicle count is cleared", async () => {
@@ -86,9 +86,9 @@ describe("SignupPaymentForm", () => {
     const count = screen.getByLabelText("How many vehicles?");
 
     fireEvent.change(count, { target: { value: "7" } });
-    expect(screen.getByRole("button", { name: /Continue for £9.00 \/ month/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Continue for £9.00 \/ month/v })).toBeInTheDocument();
     fireEvent.change(count, { target: { value: "" } });
-    expect(screen.getByRole("button", { name: /Continue for £5.00 \/ month/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Continue for £5.00 \/ month/v })).toBeInTheDocument();
   });
 
   it("selects the standard plan", async () => {
@@ -100,7 +100,7 @@ describe("SignupPaymentForm", () => {
     await user.click(screen.getByRole("button", { name: /ProSMS/v }));
     expect(screen.getByRole("button", { name: /Continue for £136\.80 \/ year/v })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /StandardEmail/v }));
-    expect(screen.getByRole("button", { name: /Continue for £57.00 \/ year/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Continue for £57.00 \/ year/v })).toBeInTheDocument();
   });
 
   it("opens the enterprise contact mailto link", async () => {

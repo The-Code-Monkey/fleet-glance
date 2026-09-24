@@ -8,10 +8,8 @@ export default function MarketingHome() {
       <nav aria-label="Main navigation" className="marketing-nav">
         <a className="marketing-brand" href="#top">
           <span className="brand-mark">F</span>
-          <span>
-            <strong>FleetGlance</strong>
+          <strong>FleetGlance</strong>
             <small>Vehicle operations</small>
-          </span>
         </a>
         <div className="marketing-links">
           <a href="#how-it-works">How it works</a>
@@ -45,10 +43,8 @@ export default function MarketingHome() {
               <i>M</i>
               <i>A</i>
             </span>
-            <span>
-              <strong>Built for busy fleet teams</strong>
+            <strong>Built for busy fleet teams</strong>
               <small>Simple enough to use from day one</small>
-            </span>
           </div>
         </div>
         <div aria-label="Fleet overview preview" className="hero-visual">
@@ -61,57 +57,42 @@ export default function MarketingHome() {
             <small>Tuesday, 22 October 2024</small>
           </div>
           <div className="visual-stats">
-            <span>
-              <small>Total vehicles</small>
+            <small>Total vehicles</small>
               <b>24</b>
-            </span>
-            <span>
-              <small>MOT compliant</small>
+            <small>MOT compliant</small>
               <b>22<em>/24</em></b>
-            </span>
           </div>
           <div className="visual-alert">
             <span className="alert-icon">!</span>
-            <span>
-              <strong>3 vehicles need attention</strong>
+            <strong>3 vehicles need attention</strong>
               <small>Upcoming MOTs and an open recall</small>
-            </span>
             <b>→</b>
           </div>
           <div className="mini-table">
-            <div>
-              <span>LK21 XPT</span>
+            <span>LK21 XPT</span>
               <i>Valid</i>
               <small>Ford Transit Custom</small>
-            </div>
-            <div>
-              <span>YR19 KDV</span>
+            <span>YR19 KDV</span>
               <i className="warn">Due soon</i>
               <small>Mercedes-Benz Sprinter</small>
-            </div>
-            <div>
-              <span>BD68 LHF</span>
+            <span>BD68 LHF</span>
               <i className="danger">Expired</i>
               <small>Peugeot Boxer</small>
-            </div>
           </div>
         </div>
       </section>
 
       <section className="logo-strip">
         <span>For the teams keeping Britain moving</span>
-        <div>
-          <b>CONSTRUCTION</b>
+        <b>CONSTRUCTION</b>
           <b>FIELD SERVICES</b>
           <b>DELIVERY</b>
           <b>CARE SERVICES</b>
-        </div>
       </section>
 
       <section className="story-section" id="how-it-works">
         <div className="section-kicker">Less admin. More road.</div>
-        <div>
-          <h2>
+        <h2>
             The calm in your<br />
             <em>busy fleet.</em>
           </h2>
@@ -120,18 +101,15 @@ export default function MarketingHome() {
             date. FleetGlance brings the important details together and tells you what to do next.
           </p>
           <a className="dark-button" href="/auth/signup">Explore FleetGlance <span>→</span></a>
-        </div>
       </section>
 
       <section className="feature-section" id="features">
         <div className="feature-heading">
-          <div>
-            <p className="section-kicker">Everything in one glance</p>
+          <p className="section-kicker">Everything in one glance</p>
             <h2>
               Stay ahead of<br />
               <em>every deadline.</em>
             </h2>
-          </div>
           <p>From one van to a growing fleet, FleetGlance turns compliance into a clear, manageable routine.</p>
         </div>
         <div className="feature-grid">
@@ -157,13 +135,11 @@ export default function MarketingHome() {
       </section>
 
       <section className="pricing-banner" id="pricing">
-        <div>
-          <p className="section-kicker">Straightforward pricing</p>
+        <p className="section-kicker">Straightforward pricing</p>
           <h2>
             Small fleet or<br />
             <em>scaling fast?</em>
           </h2>
-        </div>
         <div className="pricing-copy">
           <p>
             Plans start at just <strong>£5 per month</strong> for up to five vehicles. Add vehicles as you grow, with no
@@ -176,12 +152,10 @@ export default function MarketingHome() {
       <footer className="marketing-footer">
         <a className="marketing-brand" href="#top">
           <span className="brand-mark">F</span>
-          <span>
-            <strong>FleetGlance</strong>
+          <strong>FleetGlance</strong>
             <small>Vehicle operations</small>
-          </span>
         </a>
-        <span>© {new Date().getFullYear()} FleetGlance.co.uk</span>
+        © {new Date().getFullYear()} FleetGlance.co.uk
         <span className="legal-links">
           <a href="/terms">Terms</a>
           <a href="/privacy">Privacy</a>

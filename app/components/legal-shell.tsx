@@ -6,10 +6,8 @@ export function LegalShell({ children }: { readonly children: ReactNode }) {
       <nav aria-label="Main navigation" className="marketing-nav">
         <a className="marketing-brand" href="/">
           <span className="brand-mark">F</span>
-          <span>
             <strong>FleetGlance</strong>
             <small>Vehicle operations</small>
-          </span>
         </a>
         <div className="marketing-links">
           <a href="/#how-it-works">How it works</a>
@@ -29,15 +27,11 @@ export function LegalShell({ children }: { readonly children: ReactNode }) {
       <footer className="marketing-footer">
         <a className="marketing-brand" href="/">
           <span className="brand-mark">F</span>
-          <span>
             <strong>FleetGlance</strong>
             <small>Vehicle operations</small>
-          </span>
         </a>
-        <span>© {new Date().getFullYear()} FleetGlance.co.uk</span>
-        <span>
+        © {new Date().getFullYear()} FleetGlance.co.uk
           <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/cookies">Cookies</a>
-        </span>
       </footer>
     </div>
   );

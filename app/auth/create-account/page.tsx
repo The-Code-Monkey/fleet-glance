@@ -5,7 +5,7 @@ import { AuthForm } from "@/app/components/auth-form";
 export default async function CreateAccountPage({
   searchParams: searchParameters,
 }: {
-  // eslint-disable-next-line @typescript-eslint/naming-convention -- external wire contract (cannot rename)
+
   readonly searchParams: Promise<{ email?: string; session_id?: string }>;
 }) {
   const parameters = await searchParameters;

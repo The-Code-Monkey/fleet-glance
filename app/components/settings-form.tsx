@@ -43,7 +43,13 @@ export function SettingsForm({
     setStatus(result.isOk ? { isOk: true, message: result.message } : { isOk: false, message: result.error });
   }
 
-  const planLabel = plan === "pro" ? "Pro" : plan === "enterprise" ? "Enterprise" : "Standard";
+  let planLabel = "Standard";
+
+  if (plan === "pro") {
+    planLabel = "Pro";
+  } else if (plan === "enterprise") {
+    planLabel = "Enterprise";
+  }
 
   return (
     <div className="settings-grid">

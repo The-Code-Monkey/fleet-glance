@@ -1,7 +1,7 @@
 import { afterEach, beforeEach,  vi } from "vitest";
 
 const { createClientMock } = vi.hoisted(() => ({
-  // eslint-disable-next-line @typescript-eslint/naming-convention
+
   createClientMock: vi.fn(() => ({ admin: true })),
 }));
 
@@ -25,10 +25,10 @@ describe("lib/supabase/admin", () => {
     const client = createAdminClient();
 
     expect(createClientMock).toHaveBeenCalledWith("https://project.supabase.co", "service-role-key", {
-      // eslint-disable-next-line @typescript-eslint/naming-convention
+
       auth: { persistSession: false },
     });
-    // eslint-disable-next-line @typescript-eslint/naming-convention
+
     expect(client).toMatchObject({ admin: true });
   });
 });

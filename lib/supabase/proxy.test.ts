@@ -25,7 +25,7 @@ describe("lib/supabase/proxy", () => {
   it("passes env config and cookie readers to the server client", async () => {
     const request = new NextRequest("http://localhost/", { headers: { cookie: "sb=x" } });
 
-    // eslint-disable-next-line @typescript-eslint/naming-convention
+
     createServerClientMock.mockImplementation((_url, _key, options) => {
       options.cookies.setAll = (
         cookiesToSet: { name: string; options?: { [key: string]: string }; value: string }[]
@@ -56,7 +56,7 @@ describe("lib/supabase/proxy", () => {
         }
       | undefined;
 
-    // eslint-disable-next-line @typescript-eslint/naming-convention
+
     createServerClientMock.mockImplementation((_url, _key, options_) => {
       options = options_;
 

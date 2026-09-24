@@ -32,14 +32,14 @@ function Page() {
 
         handleAuth(parameters);
 
-        // eslint-disable-next-line @typescript-eslint/no-use-before-define
+
         const result = await verifySession(parameters);
 
         if (!result?.isPaid) {
           return;
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-use-before-define
+
         redirectCreateAccount(result.email, result.sessionId);
       } catch {
         // Ignore error
@@ -71,7 +71,7 @@ async function verifySession(
   }
 
   const resp = await polyfilledFetch(`/api/checkout/verify?session_id=${encodeURIComponent(sessionId)}`);
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
   const { email, isPaid }: CheckoutVerifyResponse = await resp.json();
 
   return { email, isPaid, sessionId };

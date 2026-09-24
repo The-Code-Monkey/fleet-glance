@@ -9,7 +9,7 @@ function stubLocation(search: string, pathname = "/") {
   const { location: original } = globalThis;
 
   Object.defineProperty(globalThis, "location", {
-    // eslint-disable-next-line @typescript-eslint/naming-convention
+
     configurable: true,
 
     value: {
@@ -22,7 +22,7 @@ function stubLocation(search: string, pathname = "/") {
       search,
     },
 
-    // eslint-disable-next-line @typescript-eslint/naming-convention
+
     writable: true,
   });
 }
@@ -55,7 +55,7 @@ describe("home page", () => {
 
     const fetchMock = vi
       .fn()
-      // eslint-disable-next-line @typescript-eslint/require-await
+
       .mockResolvedValue({ json: async () => ({ email: "fleet@company.co.uk", isPaid: true }) });
 
     vi.stubGlobal("fetch", fetchMock);
@@ -72,7 +72,7 @@ describe("home page", () => {
     stubLocation("?checkout=success&session_id=cs_live_123");
     vi.stubGlobal(
       "fetch",
-      // eslint-disable-next-line @typescript-eslint/require-await
+
       vi.fn().mockResolvedValue({ json: async () => ({ email: null, isPaid: true }) })
     );
     render(<Page />);
@@ -85,7 +85,7 @@ describe("home page", () => {
     stubLocation("?checkout=success&session_id=cs_live_123");
     vi.stubGlobal(
       "fetch",
-      // eslint-disable-next-line @typescript-eslint/require-await
+
       vi.fn().mockResolvedValue({ json: async () => ({ email: null, isPaid: false }) })
     );
     render(<Page />);

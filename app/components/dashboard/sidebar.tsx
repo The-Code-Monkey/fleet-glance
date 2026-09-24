@@ -3,10 +3,8 @@ export function Sidebar({ active = "dashboard" }: { readonly active?: "dashboard
     <aside className="sidebar">
       <div className="brand">
         <span className="brand-mark">F</span>
-        <div>
           <strong>FleetGlance</strong>
           <small>Vehicle operations</small>
-        </div>
       </div>
       <nav aria-label="Primary navigation">
         <a className={active === "dashboard" ? "active" : ""} href="/dashboard">

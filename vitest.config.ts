@@ -19,7 +19,7 @@ export default defineConfig({
 
     environment: "jsdom",
     exclude: ["node_modules/**", ".next/**", "out/**"],
-    // eslint-disable-next-line @typescript-eslint/naming-convention
+
     globals: true,
     include: ["**/*.test.{ts,tsx}"],
     setupFiles: ["./vitest.setup.ts"],

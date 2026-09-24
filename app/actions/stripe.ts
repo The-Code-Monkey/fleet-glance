@@ -1,12 +1,13 @@
 "use server";
 
-import Stripe from "stripe";
+import { Stripe } from "stripe";
 
+import { env } from "@/lib/env";
 import { type BillingCycle, getProduct, type Plan } from "@/lib/products";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function linkStripeAccount(userId: string, sessionId: string) {
-  const secretKey = process.env.STRIPE_SECRET_KEY;
+  const secretKey = env("STRIPE_SECRET_KEY");
 
   if (!secretKey || !sessionId || !userId) {
     return { error: "Missing checkout or account details", isOk: false };
@@ -42,7 +43,7 @@ export async function linkStripeAccount(userId: string, sessionId: string) {
   // The profile and account are created by an AFTER INSERT trigger on
   // auth.users; usually present by the time the client returns from signUp,
   // but retry briefly to absorb trigger lag.
-  // eslint-disable-next-line @typescript-eslint/naming-convention
+
   let profile: { account_id: string } | null = null;
 
   for (let attempt = 0; attempt < 4 && !profile; attempt += 1) {
@@ -68,7 +69,7 @@ export async function linkStripeAccount(userId: string, sessionId: string) {
 }
 
 export async function startFleetGlanceCheckout(plan: Plan, billing: BillingCycle, vehicleCount = 1) {
-  const secretKey = process.env.STRIPE_SECRET_KEY;
+  const secretKey = env("STRIPE_SECRET_KEY");
 
   if (!secretKey) {
     throw new Error("Stripe is not configured");

@@ -1,10 +1,12 @@
 import type { Vehicle } from "./types";
 
 export function Stats({ vehicles }: { readonly vehicles: Vehicle[] }) {
-  const motCompliant = vehicles.filter((v) => v.mot === "Valid").length;
-  const needsAttention = vehicles.filter((v) => v.mot !== "Valid" || v.tax !== "Valid" || v.recalls > 0).length;
-  const openRecalls = vehicles.reduce((sum, v) => sum + v.recalls, 0);
-  const vehiclesWithRecalls = vehicles.filter((v) => v.recalls > 0).length;
+  const { length: motCompliant } = vehicles.filter((vehicle) => vehicle.mot === "Valid");
+  const { length: needsAttention } = vehicles.filter(
+    (vehicle) => vehicle.mot !== "Valid" || vehicle.tax !== "Valid" || vehicle.recalls > 0
+  );
+  const openRecalls = vehicles.reduce((total, vehicle) => total + vehicle.recalls, 0);
+  const { length: vehiclesWithRecalls } = vehicles.filter((vehicle) => vehicle.recalls > 0);
 
   return (
     <section aria-label="Fleet summary" className="stats">

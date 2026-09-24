@@ -19,6 +19,7 @@ export function AuthForm({
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const buttonLabel = !isLoading && mode === "login" ? "Sign in to FleetGlance" : "Create account";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -78,10 +79,8 @@ export function AuthForm({
       <section className="auth-card">
         <a className="brand auth-brand" href="/">
           <span className="brand-mark">F</span>
-          <div>
-            <strong>FleetGlance</strong>
+          <strong>FleetGlance</strong>
             <small>Vehicle operations</small>
-          </div>
         </a>
         <div className="auth-copy">
           <p className="eyebrow">Fleet operations, simplified</p>
@@ -119,7 +118,7 @@ export function AuthForm({
             value={password}
           />
           <button className="primary-button auth-submit" disabled={isLoading} type="submit">
-            {isLoading ? "Please wait…" : mode === "login" ? "Sign in to FleetGlance" : "Create account"}
+            {isLoading ? "Please wait…" : buttonLabel}
           </button>
           {mode === "login" && (
             <a className="auth-forgot" href="/auth/forgot-password">

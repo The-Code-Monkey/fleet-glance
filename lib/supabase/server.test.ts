@@ -16,9 +16,9 @@ interface CreateServerClientOptions {
 }
 
 const { createServerClientMock } = vi.hoisted(() => ({
-  // eslint-disable-next-line @typescript-eslint/naming-convention
+
   createServerClientMock: vi.fn((_url: string, _key: string, _options: CreateServerClientOptions) => ({
-    // eslint-disable-next-line @typescript-eslint/naming-convention
+
     server: true,
   })),
 }));
@@ -51,7 +51,7 @@ describe("lib/supabase/server", () => {
       "publishable-key",
       expect.any(Object)
     );
-    // eslint-disable-next-line @typescript-eslint/naming-convention
+
     expect(client).toMatchObject({ server: true });
   });
 

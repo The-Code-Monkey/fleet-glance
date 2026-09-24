@@ -3,9 +3,9 @@
 export class SafeSearchParameters extends URLSearchParams {}
 
 export async function polyfilledFetch(
-  // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types
+
   input: RequestInfo,
-  // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types
+
   init?: RequestInit
 ): Promise<Response> {
   if (typeof fetch === "function") {

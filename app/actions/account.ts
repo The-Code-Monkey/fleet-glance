@@ -1,14 +1,22 @@
 "use server";
 
 import { createClient } from "@supabase/supabase-js";
-import Stripe from "stripe";
+import { Stripe } from "stripe";
 
+import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient as createServerClient } from "@/lib/supabase/server";
 
-export type AccountActionResult = { isOk: true; message: string; } | { error: string; isOk: false };
+type AccountActionResult = { isOk: true; message: string; } | { error: string; isOk: false };
 
-export async function cancelSubscription(password: string): Promise<AccountActionResult> {
+async function accountContext(userId: string) {
+  const admin = createAdminClient();
+  const { data: profile } = await admin.from("profiles").select("email, accountId:account_id").eq("id", userId).single();
+
+  return { admin, profile };
+}
+
+async function cancelSubscription(password: string): Promise<AccountActionResult> {
   const user = await currentUser();
   const { admin, profile } = await accountContext(user.id);
   const passwordError = profile ? await requirePassword(profile, password) : null;
@@ -22,7 +30,7 @@ export async function cancelSubscription(password: string): Promise<AccountActio
     .select("stripeCustomerId:stripeCustomerId")
     .eq("id", profile?.accountId)
     .single();
-  const secretKey = process.env.STRIPE_SECRET_KEY;
+  const secretKey = env("STRIPE_SECRET_KEY");
 
   if (account?.stripeCustomerId && secretKey) {
     const stripe = new Stripe(secretKey);
@@ -44,7 +52,7 @@ export async function cancelSubscription(password: string): Promise<AccountActio
     : { isOk: true, message: "Subscription cancelled." };
 }
 
-export async function changePassword(currentPassword: string, newPassword: string): Promise<AccountActionResult> {
+async function changePassword(currentPassword: string, newPassword: string): Promise<AccountActionResult> {
   const user = await currentUser();
   const { admin, profile } = await accountContext(user.id);
 
@@ -63,7 +71,20 @@ export async function changePassword(currentPassword: string, newPassword: strin
   return error ? { error: "Could not change your password.", isOk: false } : { isOk: true, message: "Password updated." };
 }
 
-export async function deleteAccount(password: string): Promise<AccountActionResult> {
+async function currentUser() {
+  const supabase = await createServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user?.id) {
+    throw new Error("Not signed in");
+  }
+
+  return user;
+}
+
+async function deleteAccount(password: string): Promise<AccountActionResult> {
   const user = await currentUser();
   const { admin, profile } = await accountContext(user.id);
   const passwordError = profile ? await requirePassword(profile, password) : null;
@@ -77,7 +98,7 @@ export async function deleteAccount(password: string): Promise<AccountActionResu
     .select("stripeCustomerId:stripeCustomerId")
     .eq("id", profile?.accountId)
     .single();
-  const secretKey = process.env.STRIPE_SECRET_KEY;
+  const secretKey = env("STRIPE_SECRET_KEY");
 
   if (account?.stripeCustomerId && secretKey) {
     const stripe = new Stripe(secretKey);
@@ -94,7 +115,18 @@ export async function deleteAccount(password: string): Promise<AccountActionResu
   return error ? { error: "Could not delete your account.", isOk: false } : { isOk: true, message: "Account deleted." };
 }
 
-export async function updateAccountEmail(email: string, password: string): Promise<AccountActionResult> {
+async function requirePassword(profile: { email: string | null }, password: string): Promise<string | null> {
+  const { email } = profile;
+
+  if (!email) {
+    return "This account has no email address to verify against.";
+  }
+
+  return (await verifyPassword(email, password)) ? null : "Incorrect password.";
+
+}
+
+async function updateAccountEmail(email: string, password: string): Promise<AccountActionResult> {
   const user = await currentUser();
   const { admin, profile } = await accountContext(user.id);
   const trimmed = email.trim().toLowerCase();
@@ -122,7 +154,7 @@ export async function updateAccountEmail(email: string, password: string): Promi
     : { isOk: true, message: "Email address updated." };
 }
 
-export async function updateAccountName(name: string, password: string): Promise<AccountActionResult> {
+async function updateAccountName(name: string, password: string): Promise<AccountActionResult> {
   const user = await currentUser();
   const { admin, profile } = await accountContext(user.id);
   const trimmed = name.trim();
@@ -144,40 +176,12 @@ export async function updateAccountName(name: string, password: string): Promise
     : { isOk: true, message: "Account name updated." };
 }
 
-async function accountContext(userId: string) {
-  const admin = createAdminClient();
-  const { data: profile } = await admin.from("profiles").select("email, accountId:account_id").eq("id", userId).single();
-
-  return { admin, profile };
-}
-
-async function currentUser() {
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user?.id) {
-    throw new Error("Not signed in");
-  }
-
-  return user;
-}
-
-async function requirePassword(profile: { email: string | null }, password: string): Promise<string | null> {
-  const { email } = profile;
-
-  if (!email) {
-    return "This account has no email address to verify against.";
-  }
-
-  return (await verifyPassword(email, password)) ? null : "Incorrect password.";
-// eslint-disable-next-line @typescript-eslint/naming-convention
-}
-
 async function verifyPassword(email: string, password: string) {
-  const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
-    // eslint-disable-next-line @typescript-eslint/naming-convention -- external wire contract (cannot rename)
+  const anon = createClient(
+    env("NEXT_PUBLIC_SUPABASE_URL")!,
+    env("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY")!,
+    {
+
     auth: { persistSession: false },
   });
   const { error } = await anon.auth.signInWithPassword({ email, password });
@@ -185,10 +189,10 @@ async function verifyPassword(email: string, password: string) {
   return !error;
 }
 
-
-
-
-
-
-
-
+export {
+  cancelSubscription,
+  changePassword,
+  deleteAccount,
+  updateAccountEmail,
+  updateAccountName,
+};

@@ -5,7 +5,7 @@ import RootLayout, { metadata, viewport } from "./layout";
 
 const analyticsMock = vi.hoisted(() => vi.fn(() => <div aria-label="analytics" />));
 
-// eslint-disable-next-line @typescript-eslint/naming-convention
+
 vi.mock("@vercel/analytics/next", () => ({ Analytics: analyticsMock }));
 
 vi.mock("./globals.css", () => ({}));

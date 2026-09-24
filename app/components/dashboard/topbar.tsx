@@ -26,10 +26,8 @@ export function Topbar({
 
   return (
     <header className="topbar">
-      <div>
         <p className="eyebrow">{date}</p>
         <h1>{heading}</h1>
-      </div>
       <div className="profile">
         <button
           aria-expanded={isMenuOpen}
@@ -41,10 +39,8 @@ export function Topbar({
           type="button"
         >
           <span className="avatar">{accountInitial}</span>
-          <span>
             <strong>{accountName}</strong>
             <small>Fleet manager</small>
-          </span>
           <span aria-hidden="true">⌄</span>
         </button>
         {Boolean(isMenuOpen) && (

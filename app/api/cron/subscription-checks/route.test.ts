@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach,  vi } from "vitest";
 
+import { env } from "@/lib/env";
+
 import { GET } from "./route";
 
 const accountsSelectMock = vi.fn();
@@ -14,7 +16,7 @@ vi.mock("@/lib/supabase/admin", () => ({
 }));
 
 vi.mock("stripe", () => ({
-  default: class {
+  Stripe: class {
     get subscriptions() {
       return { list: subscriptionsListMock };
     }
@@ -22,10 +24,10 @@ vi.mock("stripe", () => ({
 }));
 
 describe("/api/cron/subscription-checks", () => {
-  const originalCron = process.env.CRON_SECRET;
-  const originalApi = process.env.RESEND_API_KEY;
-  const originalDomain = process.env.RESEND_EMAIL_DOMAIN;
-  const originalStripe = process.env.STRIPE_SECRET_KEY;
+  const originalCron = env("CRON_SECRET");
+  const originalApi = env("RESEND_API_KEY");
+  const originalDomain = env("RESEND_EMAIL_DOMAIN");
+  const originalStripe = env("STRIPE_SECRET_KEY");
 
   const accounts = [{ account_type: "pro", id: "acct-1", stripe_customer_id: "cus_123" }];
   const owners = [{ account_id: "acct-1", email: "fleet@example.co.uk" }];
@@ -129,7 +131,7 @@ describe("/api/cron/subscription-checks", () => {
     const [url, init] = fetchMock.mock.calls[0]!;
 
     expect(url).toBe("https://api.resend.com/emails");
-    // eslint-disable-next-line @typescript-eslint/naming-convention
+
     expect(init.headers).toEqual({ Authorization: "Bearer re_key", "Content-Type": "application/json" });
 
     const payload = JSON.parse(init.body as string);

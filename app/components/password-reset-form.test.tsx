@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/naming-convention, @typescript-eslint/prefer-destructuring */
+
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -18,7 +18,7 @@ vi.mock("@/lib/supabase/client", () => ({
 }));
 
 function stubLocation() {
-  const original = globalThis.location;
+  const { location: original } = globalThis;
 
   Object.defineProperty(globalThis, "location", {
      

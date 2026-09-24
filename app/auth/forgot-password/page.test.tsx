@@ -5,7 +5,7 @@ import ForgotPasswordPage from "./page"
 
 const passwordResetPageMock = vi.hoisted(() => vi.fn(() => null))
 
-vi.mock("@/app/components/password-reset-form", () => ({ // eslint-disable-next-line @typescript-eslint/naming-convention
+vi.mock("@/app/components/password-reset-form", () => ({
 PasswordResetPage: passwordResetPageMock }))
 
 describe("ForgotPasswordPage", () => {

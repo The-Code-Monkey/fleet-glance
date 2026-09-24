@@ -36,16 +36,16 @@ const redirectMock = vi.hoisted(() =>
 );
 
 vi.mock("@/lib/supabase/server", () => ({
-  // eslint-disable-next-line @typescript-eslint/require-await
+
   createClient: async () => supabaseMock,
 }));
-// eslint-disable-next-line @typescript-eslint/naming-convention
+
 vi.mock("@/app/components/settings-form", () => ({ SettingsForm: settingsFormMock }));
-// eslint-disable-next-line @typescript-eslint/naming-convention
+
 vi.mock("@/app/components/dashboard/sidebar", () => ({ Sidebar: sidebarMock }));
 vi.mock("next/navigation", () => ({ redirect: redirectMock }));
 
-// eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types
+
 function chain(mock: ReturnType<typeof vi.fn>, data: unknown) {
   mock.mockReturnValueOnce({
     select: vi

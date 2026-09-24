@@ -14,7 +14,7 @@ export interface FleetData {
   accountId: string;
   accountInitial: string;
   accountName: string;
-  // eslint-disable-next-line @typescript-eslint/naming-convention
+
   cancelled: boolean;
   date: string;
   greetingName: string;
@@ -30,11 +30,11 @@ interface VehicleRow {
   id: string;
   model: { name: string } | null;
   registration: string;
-  // eslint-disable-next-line @typescript-eslint/naming-convention
+
   vehicle_mots: { expiry_date: string }[] | null;
-  // eslint-disable-next-line @typescript-eslint/naming-convention
+
   vehicle_recalls: { status: string }[] | null;
-  // eslint-disable-next-line @typescript-eslint/naming-convention
+
   vehicle_tax: { expiry_date: string }[] | null;
 }
 
@@ -95,7 +95,7 @@ export async function loadFleetData(supabase: SupabaseClient, userId: string): P
     accountId,
     accountInitial: initialOf(accountName),
     accountName,
-    // eslint-disable-next-line @typescript-eslint/naming-convention
+
     cancelled: Boolean(account?.cancelled_at),
     date: calendarFormat.format(now),
     greetingName: firstName(accountName),
@@ -139,7 +139,7 @@ function initialOf(name: string): string {
   return words.map((w) => w[0]!.toUpperCase()).join("") || "F";
 }
 
-// eslint-disable-next-line @typescript-eslint/naming-convention
+
 function latestExpiry(rows: { expiry_date: string }[] | null): string | null {
   return rows?.length
     ? (rows
