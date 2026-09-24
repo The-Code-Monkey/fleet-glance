@@ -13,6 +13,8 @@
   "rules": {
     "putout/putout": "off",
     "react/jsx-no-leaked-render": "off",
+    "unicorn/no-null": "off",
+    "promise/avoid-new": "off",
     "@typescript-eslint/naming-convention": [
       "error",
       {
@@ -139,7 +141,27 @@
     "coverage/",
     ".git/"
   ],
+  "settings": {
+    "targets": [
+      "chrome >= 120",
+      "safari >= 17",
+      "firefox >= 120"
+    ]
+  },
   "overrides": [
+    {
+      "files": [
+        "app/**/page.tsx",
+        "app/**/route.ts",
+        "app/**/layout.tsx",
+        "app/**/loading.tsx",
+        "app/**/error.tsx",
+        "app/**/not-found.tsx"
+      ],
+      "rules": {
+        "import/no-unused-modules": "off"
+      }
+    },
     {
       "files": [
         "app/api/**",
