@@ -1,6 +1,6 @@
 
 
-import { fireEvent,render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import Dashboard from "./dashboard";
@@ -60,7 +60,7 @@ const sampleFleet = {
 async function renderDashboard() {
   const view = render(<Dashboard fleet={sampleFleet} />);
 
-  await screen.findByText("Good morning, Rowan.");
+  expect(await screen.findByText("Good morning, Rowan.")).toBeInTheDocument();
 
   return view;
 }
@@ -120,7 +120,7 @@ describe("Dashboard", () => {
 
     await renderDashboard();
     await user.click(screen.getByRole("button", { name: "＋ Add bulk VRMs" }));
-    await screen.findByRole("dialog", { name: "Add bulk VRMs" });
+    expect(await screen.findByRole("dialog", { name: "Add bulk VRMs" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -132,7 +132,7 @@ describe("Dashboard", () => {
 
     await renderDashboard();
     await user.click(screen.getByRole("button", { name: "＋ Add bulk VRMs" }));
-    await screen.findByRole("dialog", { name: "Add bulk VRMs" });
+    expect(await screen.findByRole("dialog", { name: "Add bulk VRMs" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Close bulk vehicle dialog" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -166,7 +166,7 @@ describe("Dashboard", () => {
 
     await renderDashboard();
     await user.click(screen.getByRole("button", { name: "＋ Add bulk VRMs" }));
-    await screen.findByRole("dialog", { name: "Add bulk VRMs" });
+    expect(await screen.findByRole("dialog", { name: "Add bulk VRMs" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Check & add vehicles" }));
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
@@ -181,7 +181,11 @@ describe("Dashboard", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "Add bulk VRMs" });
 
-    fireEvent.mouseDown(dialog.parentElement!);
+    await user.pointer({
+      coords: { clientX: 4, clientY: 4 },
+      keys: "[MouseLeft]",
+      target: screen.getByRole("presentation"),
+    });
     expect(dialog).not.toBeInTheDocument();
   });
 
@@ -192,7 +196,7 @@ describe("Dashboard", () => {
 
     await renderDashboard();
     await user.click(screen.getByRole("button", { name: "＋ Add bulk VRMs" }));
-    await screen.findByRole("dialog", { name: "Add bulk VRMs" });
+    expect(await screen.findByRole("dialog", { name: "Add bulk VRMs" })).toBeInTheDocument();
     await user.type(screen.getByLabelText("Vehicle registrations"), "AB12 CDE");
     await user.click(screen.getByRole("button", { name: "Check & add vehicles" }));
     expect(screen.getByRole("status")).toHaveTextContent("1 vehicle added to your fleet");
@@ -201,7 +205,7 @@ describe("Dashboard", () => {
   it("hides add-vehicle controls and shows a notice when the account is cancelled", async () => {
     supabaseMock.auth.getUser.mockResolvedValue({ data: { user: { id: "1" } } });
     render(<Dashboard fleet={{ ...sampleFleet, cancelled: true }} />);
-    await screen.findByText("Good morning, Rowan.");
+    expect(await screen.findByText("Good morning, Rowan.")).toBeInTheDocument();
     expect(screen.getByText(/Your subscription has been cancelled/v)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "＋ Add bulk VRMs" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Check & add vehicle" })).not.toBeInTheDocument();
