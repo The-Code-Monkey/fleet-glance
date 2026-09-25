@@ -54,9 +54,9 @@ export function SettingsForm({
           {status.message}
         </p>
       ) : null}
-      <section className="settings-card">
+      <section aria-labelledby="settings-name-label" className="settings-card">
         <p className="eyebrow">Profile</p>
-        <h2>Account name</h2>
+        <h2 id="settings-name-label">Account name</h2>
         <p>This is how your fleet appears in the dashboard.</p>
         <form
           className="settings-form"
@@ -84,9 +84,9 @@ export function SettingsForm({
           </button>
         </form>
       </section>
-      <section className="settings-card">
+      <section aria-labelledby="settings-email-label" className="settings-card">
         <p className="eyebrow">Sign in</p>
-        <h2>Email address</h2>
+        <h2 id="settings-email-label">Email address</h2>
         <p>Updates where you sign in and receive fleet alerts.</p>
         <form
           className="settings-form"
@@ -116,9 +116,9 @@ export function SettingsForm({
           </button>
         </form>
       </section>
-      <section className="settings-card">
+      <section aria-labelledby="settings-password-label" className="settings-card">
         <p className="eyebrow">Security</p>
-        <h2>Change password</h2>
+        <h2 id="settings-password-label">Change password</h2>
         <p>Use at least 8 characters for your new password.</p>
         <form
           className="settings-form"
@@ -155,9 +155,9 @@ export function SettingsForm({
           </button>
         </form>
       </section>
-      <section className="settings-card">
+      <section aria-labelledby="settings-billing-label" className="settings-card">
         <p className="eyebrow">Billing</p>
-        <h2>Subscription</h2>
+        <h2 id="settings-billing-label">Subscription</h2>
         <p>
           {isCancelled
             ? "Your subscription has been cancelled. Your fleet stays visible but vehicles are no longer scanned and you will not receive reminder emails."
@@ -190,9 +190,9 @@ export function SettingsForm({
         )}
         {!isCancelled && !hasBilling && <p className="settings-meta">No recurring payment is linked to this account.</p>}
       </section>
-      <section className="settings-card danger">
+      <section aria-labelledby="settings-danger-label" className="settings-card danger">
         <p className="eyebrow">Danger zone</p>
-        <h2>Delete account</h2>
+        <h2 id="settings-danger-label">Delete account</h2>
         <p>This permanently removes your account, fleet and billing details. This cannot be undone.</p>
         <form
           className="settings-form"

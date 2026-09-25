@@ -17,12 +17,6 @@ vi.mock("@/app/actions/account", () => actionsMock);
 
 const props = { accountName: "Rowan & Co.", email: "rowan@co.uk", hasBilling: true, isCancelled: false, plan: "pro" };
 
-function section(name: string) {
-  const heading = screen.getByRole("heading", { name });
-
-  return within(heading.closest("section")!);
-}
-
 describe("SettingsForm", () => {
   beforeEach(() => {
     Object.values(actionsMock).forEach((mock) => {
@@ -46,7 +40,7 @@ describe("SettingsForm", () => {
     actionsMock.updateAccountName.mockResolvedValue({ isOk: true, message: "Account name updated." });
     render(<SettingsForm {...props} />);
 
-    const form = section("Account name");
+    const form = within(screen.getByRole("region", { name: "Account name" }));
     const name = form.getByLabelText("Business name");
 
     await user.clear(name);
@@ -65,7 +59,7 @@ describe("SettingsForm", () => {
     actionsMock.updateAccountEmail.mockResolvedValue({ isOk: true, message: "Email address updated." });
     render(<SettingsForm {...props} />);
 
-    const form = section("Email address");
+    const form = within(screen.getByRole("region", { name: "Email address" }));
     const email = form.getByLabelText("Email address");
 
     await user.clear(email);
@@ -84,7 +78,7 @@ describe("SettingsForm", () => {
     actionsMock.changePassword.mockResolvedValue({ isOk: true, message: "Password updated." });
     render(<SettingsForm {...props} />);
 
-    const form = section("Change password");
+    const form = within(screen.getByRole("region", { name: "Change password" }));
 
     await user.type(form.getByLabelText("New password"), "newpass");
     await user.type(form.getByLabelText("Current password"), "oldpass");
@@ -101,7 +95,7 @@ describe("SettingsForm", () => {
     actionsMock.cancelSubscription.mockResolvedValue({ isOk: true, message: "Subscription cancelled." });
     render(<SettingsForm {...props} />);
 
-    const form = section("Subscription");
+    const form = within(screen.getByRole("region", { name: "Subscription" }));
 
     await user.type(form.getByLabelText("Current password"), "s3cret");
     await user.click(form.getByRole("button", { name: "Cancel subscription" }));
@@ -117,7 +111,7 @@ describe("SettingsForm", () => {
     actionsMock.deleteAccount.mockResolvedValue({ isOk: true, message: "Account deleted." });
     render(<SettingsForm {...props} />);
 
-    const form = section("Delete account");
+    const form = within(screen.getByRole("region", { name: "Delete account" }));
 
     await user.type(form.getByLabelText("Current password"), "s3cret");
     await user.click(form.getByRole("button", { name: "Delete account" }));
@@ -133,7 +127,7 @@ describe("SettingsForm", () => {
     actionsMock.updateAccountName.mockResolvedValue({ error: "Incorrect password.", isOk: false });
     render(<SettingsForm {...props} />);
 
-    const form = section("Account name");
+    const form = within(screen.getByRole("region", { name: "Account name" }));
 
     await user.type(form.getByLabelText("Business name"), "Green Fleet");
     await user.type(form.getByLabelText("Current password"), "wrong");

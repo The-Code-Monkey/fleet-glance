@@ -13,6 +13,7 @@
   "rules": {
     "putout/putout": "off",
     "react/jsx-no-leaked-render": "off",
+    "testing-library/prefer-user-event": "off",
     "unicorn/no-null": "off",
     "promise/avoid-new": "off",
     "@typescript-eslint/naming-convention": [
@@ -187,7 +188,10 @@
       },
       "extends": [
         "hardcore/react-testing-library"
-      ]
+      ],
+      "rules": {
+        "testing-library/prefer-user-event": "off"
+      }
     }
   ],
   "parser": "@typescript-eslint/parser",

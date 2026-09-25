@@ -156,7 +156,7 @@ describe("AuthForm", () => {
       render(<AuthForm initialEmail="asi@company.co.uk" mode="signup" sessionId="cs_live_123" />);
       await user.type(screen.getByLabelText("Password"), "password1");
       await user.click(screen.getByRole("button", { name: "Create account" }));
-      await screen.findByRole("status");
+      expect(await screen.findByRole("status")).toBeInTheDocument();
       expect(linkStripeAccountMock).toHaveBeenCalledWith("user-1", "cs_live_123");
     });
 
@@ -183,7 +183,7 @@ describe("AuthForm", () => {
       render(<AuthForm initialEmail="asi@company.co.uk" mode="signup" />);
       await user.type(screen.getByLabelText("Password"), "password1");
       await user.click(screen.getByRole("button", { name: "Create account" }));
-      await screen.findByRole("status");
+      expect(await screen.findByRole("status")).toBeInTheDocument();
       expect(linkStripeAccountMock).not.toHaveBeenCalled();
     });
   });
