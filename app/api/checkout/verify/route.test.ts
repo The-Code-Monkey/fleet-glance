@@ -16,6 +16,15 @@ const { retrieveMock, stripeMock } = vi.hoisted(() => {
 
 vi.mock("stripe", () => ({ Stripe: stripeMock }));
 
+function request(sessionId: string | null) {
+  const url =
+    sessionId === null
+      ? "http://localhost/api/checkout/verify"
+      : `http://localhost/api/checkout/verify?session_id=${encodeURIComponent(sessionId)}`;
+
+  return new Request(url);
+}
+
 describe("GET /api/checkout/verify", () => {
   const originalKey = env("STRIPE_SECRET_KEY");
 
@@ -32,14 +41,6 @@ describe("GET /api/checkout/verify", () => {
       process.env.STRIPE_SECRET_KEY = originalKey;
     }
   });
-
-  function request(sessionId: string | null) {
-    const url = sessionId === null
-      ? "http://localhost/api/checkout/verify"
-      : `http://localhost/api/checkout/verify?session_id=${encodeURIComponent(sessionId)}`;
-
-    return new Request(url);
-  }
 
   it("returns unpaid 400 when session_id is missing", async () => {
     const response = await GET(request(null));

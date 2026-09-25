@@ -38,13 +38,35 @@
           "UPPER_CASE"
         ],
         "filter": {
-          "regex": "^(CRON_SECRET|RESEND_API_KEY|RESEND_EMAIL_DOMAIN|STRIPE_SECRET_KEY|Authorization)$",
+          "regex": "^(CRON_SECRET|RESEND_API_KEY|RESEND_EMAIL_DOMAIN|STRIPE_SECRET_KEY)$",
           "match": true
         }
       },
       {
         "selector": [
           "objectLiteralProperty"
+        ],
+        "format": [
+          "snake_case"
+        ],
+        "filter": {
+          "regex": "^[a-z][a-z0-9_]*(_[a-z0-9]+)+$",
+          "match": true
+        }
+      },
+      {
+        "selector": [
+          "objectLiteralProperty"
+        ],
+        "format": null,
+        "filter": {
+          "regex": "^(Stripe|AuthForm|PasswordResetPage|PasswordUpdatePage|SignupPaymentForm|SettingsForm|Sidebar|Analytics|Expired|Valid|Authorization)$",
+          "match": true
+        }
+      },
+      {
+        "selector": [
+          "typeProperty"
         ],
         "format": [
           "snake_case"
@@ -130,7 +152,7 @@
           "will"
         ],
         "filter": {
-          "regex": "^(allowfullscreen|allowFullScreen|async|autofocus|autoFocus|autoplay|autoPlay|checked|defaultChecked|contenteditable|contentEditable|controls|default|defer|disabled|draggable|formnovalidate|formNoValidate|hidden|inert|ismap|itemscope|itemScope|loop|multiple|muted|nomodule|noModule|novalidate|noValidate|open|playsinline|playsInline|readonly|readOnly|required|reversed|selected|spellcheck|spellCheck)$",
+          "regex": "^(allowfullscreen|allowFullScreen|async|autofocus|autoFocus|autoplay|autoPlay|checked|defaultChecked|contenteditable|contentEditable|controls|default|defer|disabled|draggable|formnovalidate|formNoValidate|hidden|inert|ismap|itemscope|itemScope|loop|multiple|muted|nomodule|noModule|novalidate|noValidate|open|playsinline|playsInline|readonly|readOnly|required|reversed|selected|spellcheck|spellCheck|configurable|writable|cancelled|follow|index)$",
           "match": false
         }
       }

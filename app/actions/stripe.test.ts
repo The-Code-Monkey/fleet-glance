@@ -1,6 +1,7 @@
 import { afterEach, beforeEach,  vi } from "vitest";
 
 import { env } from "@/lib/env";
+import { firstCall } from "@/lib/mock";
 
 import { linkStripeAccount, startFleetGlanceCheckout } from "./stripe";
 
@@ -82,7 +83,7 @@ describe("startFleetGlanceCheckout", () => {
     expect(url).toBe("https://checkout.stripe.com/c/pay/abc");
     expect(stripeMock).toHaveBeenCalledWith("sk_test_123");
 
-    const [parameters] = createSessionMock.mock.calls[0]!;
+    const [parameters] = firstCall(createSessionMock);
 
     expect(parameters.mode).toBe("subscription");
     expect(parameters.line_items[0].price_data.unit_amount).toBe(500);
@@ -99,7 +100,7 @@ describe("startFleetGlanceCheckout", () => {
   it("bills extra vehicles above 5 at the standard rate", async () => {
     await startFleetGlanceCheckout("standard", "monthly", 7);
 
-    const [parameters] = createSessionMock.mock.calls[0]!;
+    const [parameters] = firstCall(createSessionMock);
 
     expect(parameters.line_items[0].price_data.unit_amount).toBe(500 + 2 * 200);
   });
@@ -107,7 +108,7 @@ describe("startFleetGlanceCheckout", () => {
   it("ignores negative vehicle counts for pricing", async () => {
     await startFleetGlanceCheckout("standard", "monthly", 2);
 
-    const [parameters] = createSessionMock.mock.calls[0]!;
+    const [parameters] = firstCall(createSessionMock);
 
     expect(parameters.line_items[0].price_data.unit_amount).toBe(500);
   });
@@ -115,7 +116,7 @@ describe("startFleetGlanceCheckout", () => {
   it("applies the yearly multiplier (12 months at 5% off)", async () => {
     await startFleetGlanceCheckout("standard", "yearly", 10);
 
-    const [parameters] = createSessionMock.mock.calls[0]!;
+    const [parameters] = firstCall(createSessionMock);
 
     expect(parameters.line_items[0].price_data.unit_amount).toBe(5700 + Math.round(5 * 200 * 11.4));
     expect(parameters.line_items[0].price_data.recurring.interval).toBe("year");
@@ -125,7 +126,7 @@ describe("startFleetGlanceCheckout", () => {
   it("uses the higher pro extra-vehicle rate", async () => {
     await startFleetGlanceCheckout("pro", "monthly", 8);
 
-    const [parameters] = createSessionMock.mock.calls[0]!;
+    const [parameters] = firstCall(createSessionMock);
 
     expect(parameters.line_items[0].price_data.unit_amount).toBe(1200 + 3 * 400);
   });
