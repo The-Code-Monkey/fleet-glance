@@ -56,7 +56,7 @@ describe("home page", () => {
     const fetchMock = vi
       .fn()
 
-      .mockResolvedValue({ json: async () => ({ email: "fleet@company.co.uk", isPaid: true }) });
+      .mockResolvedValue({ json: () => ({ email: "fleet@company.co.uk", isPaid: true }) });
 
     vi.stubGlobal("fetch", fetchMock);
     render(<Page />);
@@ -73,7 +73,7 @@ describe("home page", () => {
     vi.stubGlobal(
       "fetch",
 
-      vi.fn().mockResolvedValue({ json: async () => ({ email: null, isPaid: true }) })
+      vi.fn().mockResolvedValue({ json: () => ({ email: null, isPaid: true }) })
     );
     render(<Page />);
     await waitFor(() => {
@@ -86,7 +86,7 @@ describe("home page", () => {
     vi.stubGlobal(
       "fetch",
 
-      vi.fn().mockResolvedValue({ json: async () => ({ email: null, isPaid: false }) })
+      vi.fn().mockResolvedValue({ json: () => ({ email: null, isPaid: false }) })
     );
     render(<Page />);
     await waitFor(() => {

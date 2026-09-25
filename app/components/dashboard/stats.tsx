@@ -1,4 +1,13 @@
+import { PERCENT } from "@/lib/constants";
+import { division } from "@/lib/math";
+
 import type { Vehicle } from "./types";
+
+function percentOfFleet(part: number, total: number): number | undefined {
+  const ratio = division(part, total);
+
+  return ratio === undefined ? undefined : Math.round(ratio * PERCENT);
+}
 
 export function Stats({ vehicles }: { readonly vehicles: Vehicle[] }) {
   const { length: motCompliant } = vehicles.filter((vehicle) => vehicle.mot === "Valid");
@@ -24,7 +33,7 @@ export function Stats({ vehicles }: { readonly vehicles: Vehicle[] }) {
           <em>/{vehicles.length}</em>
         </strong>
         <small className="good">
-          ● {vehicles.length > 0 ? Math.round((motCompliant / vehicles.length) * 100) : 0}% of fleet
+          ● {percentOfFleet(motCompliant, vehicles.length) ?? 0}% of fleet
         </small>
       </article>
       <article>

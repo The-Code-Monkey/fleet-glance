@@ -23,7 +23,8 @@ vi.mock("stripe", () => ({ Stripe: stripeMock }));
 const { adminFromMock, setDefaultAdminFrom, updateMock } = vi.hoisted(() => {
   const updateMock = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) });
   const adminFromMock = vi.fn();
-  const setDefaultAdminFrom = () => {
+
+  function setDefaultAdminFrom() {
     adminFromMock.mockImplementation((table: string) => {
       if (table === "accounts") {
         return { update: updateMock };
@@ -39,7 +40,7 @@ const { adminFromMock, setDefaultAdminFrom, updateMock } = vi.hoisted(() => {
           }),
       };
     });
-  };
+  }
 
   return { adminFromMock, setDefaultAdminFrom, updateMock };
 });

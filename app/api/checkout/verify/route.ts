@@ -1,13 +1,20 @@
 import { NextResponse } from "next/server";
+import { readonlyURL } from "readonly-types";
 import { Stripe } from "stripe";
 
 import { env } from "@/lib/env";
 
 export async function GET(request: Request) {
-  const sessionId = new URL(request.url).searchParams.get("session_id");
+  const sessionId = readonlyURL(request.url)?.searchParams.get("session_id");
   const secretKey = env("STRIPE_SECRET_KEY");
 
-  if (!sessionId || !secretKey) {
+  if (
+    sessionId === undefined ||
+    sessionId === null ||
+    sessionId === "" ||
+    secretKey === undefined ||
+    secretKey === ""
+  ) {
     return NextResponse.json({ isPaid: false }, { status: 400 });
   }
 

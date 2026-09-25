@@ -20,52 +20,67 @@ function calculateTotal(plan: BasePricesType, billing: BillingMultiplierType, ve
   return base + extraVehicles * extraRate * multiplier;
 }
 
-function SignupPaymentForm() {
+function useCheckout(billing: BillingMultiplierType, plan: BasePricesType, vehicleCount: number) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+
+  async function runCheckout() {
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const checkoutUrl = await startFleetGlanceCheckout(plan, billing, vehicleCount);
+
+      globalThis.location.assign(checkoutUrl);
+    } catch {
+      setError("Checkout is temporarily unavailable. Please try again.");
+      setIsLoading(false);
+    }
+  }
+
+  const handleCheckoutClick = useCallback(() => {
+    void runCheckout();
+  }, [runCheckout]);
+
+  return { error, handleCheckoutClick, isLoading };
+}
+
+function usePricingSelection() {
   const [plan, setPlan] = useState<BasePricesType>("standard");
   const [billing, setBilling] = useState<BillingMultiplierType>("monthly");
   const [vehicleCount, setVehicleCount] = useState(BASE_VEHICLE_ALLOWANCE);
-
   const total = calculateTotal(plan, billing, vehicleCount);
 
   const handleSetBilling = useCallback((event: MouseEvent<HTMLButtonElement>) => {
-    setBilling(event.currentTarget.id as BillingMultiplierType)
-  }, [])
+    setBilling(event.currentTarget.id as BillingMultiplierType);
+  }, []);
 
   const handleSetPlan = useCallback((event: MouseEvent<HTMLButtonElement>) => {
     setPlan(event.currentTarget.id as BasePricesType);
-  }, [])
-
-  const handleEnterpriseClick = useCallback(() => {
-    globalThis.location.assign(ENTERPRISE_MAILTO);
   }, []);
 
   const handleVehicleCountChange = useCallback((event: Readonly<ChangeEvent<HTMLInputElement>>) => {
     setVehicleCount(Number(event.target.value) || MIN_VEHICLE_COUNT);
   }, []);
 
-  const handleCheckoutClick = useCallback(() => {
-    setIsLoading(true);
-    setError("");
+  return { billing, handleSetBilling, handleSetPlan, handleVehicleCountChange, plan, total, vehicleCount };
+}
 
-    startFleetGlanceCheckout(plan, billing, vehicleCount)
-      .then((checkoutUrl) => {
-        globalThis.location.assign(checkoutUrl);
-      })
-      .catch(() => {
-        setError("Checkout is temporarily unavailable. Please try again.");
-        setIsLoading(false);
-      });
-  }, [billing, plan, vehicleCount]);
+function SignupPaymentForm() {
+  const { billing, handleSetBilling, handleSetPlan, handleVehicleCountChange, plan, total, vehicleCount } =
+    usePricingSelection();
+  const { error, handleCheckoutClick, isLoading } = useCheckout(billing, plan, vehicleCount);
+  const handleEnterpriseClick = useCallback(() => {
+    globalThis.location.assign(ENTERPRISE_MAILTO);
+  }, []);
 
   return (
     <main className="auth-shell">
       <section className="auth-card paywall-card">
         <a className="brand auth-brand" href="/">
           <span className="brand-mark">F</span>
-            <strong>FleetGlance</strong>
-            <small>Vehicle operations</small>
+          <strong>FleetGlance</strong>
+          <small>Vehicle operations</small>
         </a>
         <div className="auth-copy">
           <p className="eyebrow">Fleet compliance, without the chase</p>
@@ -121,16 +136,12 @@ function SignupPaymentForm() {
           </button>
         </div>
 
-        <button
-          className="enterprise-card"
-          onClick={handleEnterpriseClick}
-          type="button"
-        >
-            <strong>Enterprise</strong>
-            <small>
-              Everything in Pro, plus direct API access, bulk CSV scheduling, custom reporting and a dedicated account
-              manager.
-            </small>
+        <button className="enterprise-card" onClick={handleEnterpriseClick} type="button">
+          <strong>Enterprise</strong>
+          <small>
+            Everything in Pro, plus direct API access, bulk CSV scheduling, custom reporting and a dedicated account
+            manager.
+          </small>
           <span className="enterprise-link">
             Contact us for a tailored quote <b>→</b>
           </span>
@@ -168,6 +179,4 @@ function SignupPaymentForm() {
   );
 }
 
-export {
-  SignupPaymentForm
-}
+export { SignupPaymentForm };

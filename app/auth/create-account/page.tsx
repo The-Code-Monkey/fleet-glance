@@ -10,7 +10,7 @@ export default async function CreateAccountPage({
 }) {
   const parameters = await searchParameters;
 
-  if (!parameters.email) {
+  if (parameters.email === undefined || parameters.email === "") {
     redirect("/");
   }
 

@@ -1,3 +1,4 @@
+import { isUnauthorizedRequest, parsedJsonBody, resendHeaders } from "@/lib/cron";
 import { env } from "@/lib/env";
 import {
   buildMonthlyAlertEmail,
@@ -11,56 +12,79 @@ interface Recipient {
   items: MonthlyAlertItem[];
 }
 
-export async function GET(request: Request) {
-  const cronSecret = env("CRON_SECRET");
+interface ResendConfig {
+  apiKey: string;
+  domain: string;
+}
 
-  if (cronSecret && request.headers.get("authorization") !== `Bearer ${cronSecret}`) {
+function GET(request: Request) {
+  if (isUnauthorizedRequest(request)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   return Response.json({ message: "Monthly alert job is ready. Connect recipient data to send alerts.", sent: 0 });
 }
 
-export async function POST(request: Request) {
-  const cronSecret = env("CRON_SECRET");
-
-  if (cronSecret && request.headers.get("authorization") !== `Bearer ${cronSecret}`) {
+async function POST(request: Request) {
+  if (isUnauthorizedRequest(request)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = (await request.json().catch(() => null)) as { recipients?: Recipient[] } | null;
-  const recipients = body?.recipients ?? [];
+  const recipients = (((await parsedJsonBody(request)) as { recipients?: Recipient[] } | null)?.recipients ?? []);
 
   if (recipients.length === 0) {
     return Response.json({ sent: 0 });
   }
 
+  const config = resendConfig();
+
+  if (config.error !== null) {
+    return Response.json({ error: config.error }, { status: 503 });
+  }
+
+  return Response.json(await sendMonthlyAlerts(recipients, config));
+}
+
+function resendConfig(): { apiKey: string; domain: string; error: string | null } {
   const apiKey = env("RESEND_API_KEY");
   const domain = env("RESEND_EMAIL_DOMAIN") ?? "fleetglance.co.uk";
 
-  if (!apiKey) {
-    return Response.json({ error: "Email service is not configured" }, { status: 503 });
+  if (apiKey === undefined || apiKey === "") {
+    return { apiKey: "", domain, error: "Email service is not configured" };
   }
 
+  return { apiKey, domain, error: null };
+}
+
+async function sendMonthlyAlerts(recipients: Recipient[], config: ResendConfig) {
   const results = await Promise.all(
     recipients.map(async (recipient) => {
       const response = await fetch("https://api.resend.com/emails", {
         body: JSON.stringify({
-          from: `FleetGlance <alerts@${domain}>`,
+          from: `FleetGlance <alerts@${config.domain}>`,
+
           html: buildMonthlyAlertEmail(recipient.items),
+
           subject: buildMonthlyAlertSubject(recipient.items),
+
           text: buildMonthlyAlertText(recipient.items),
+
           to: [recipient.email],
         }),
 
-
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        headers: resendHeaders(config.apiKey),
         method: "POST",
       });
 
-      return { email: recipient.email, isOk: response.ok };
+      return {
+        email: recipient.email,
+
+        isOk: response.ok,
+      };
     })
   );
 
-  return Response.json({ results, sent: results.filter((result) => result.isOk).length });
+  return { results, sent: results.filter((result) => result.isOk).length };
 }
+
+export { GET, POST };

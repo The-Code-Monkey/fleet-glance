@@ -23,15 +23,30 @@ vi.mock("stripe", () => ({
   },
 }));
 
+function expectAlertPayload(fetchMock: ReturnType<typeof vi.fn>, to: string) {
+  const [url, init] = fetchMock.mock.calls[0]!;
+
+  expect(url).toBe("https://api.resend.com/emails");
+  expect(init.headers).toEqual({ Authorization: "Bearer re_key", "Content-Type": "application/json" });
+
+  const payload = JSON.parse(init.body as string);
+
+  expect(payload.from).toBe("FleetGlance <alerts@alerts.example.co.uk>");
+  expect(payload.to).toEqual([to]);
+  expect(payload.subject).toContain("payment");
+  expect(payload.html).toContain("Pro plan");
+  expect(payload.text).toContain("Pro plan");
+}
+
+const originalCron = env("CRON_SECRET");
+const originalApi = env("RESEND_API_KEY");
+const originalDomain = env("RESEND_EMAIL_DOMAIN");
+const originalStripe = env("STRIPE_SECRET_KEY");
+
+const accounts = [{ account_type: "pro", id: "acct-1", stripe_customer_id: "cus_123" }];
+const owners = [{ account_id: "acct-1", email: "fleet@example.co.uk" }];
+
 describe("/api/cron/subscription-checks", () => {
-  const originalCron = env("CRON_SECRET");
-  const originalApi = env("RESEND_API_KEY");
-  const originalDomain = env("RESEND_EMAIL_DOMAIN");
-  const originalStripe = env("STRIPE_SECRET_KEY");
-
-  const accounts = [{ account_type: "pro", id: "acct-1", stripe_customer_id: "cus_123" }];
-  const owners = [{ account_id: "acct-1", email: "fleet@example.co.uk" }];
-
   beforeEach(() => {
     process.env.CRON_SECRET = "";
     process.env.RESEND_API_KEY = "";
@@ -128,19 +143,7 @@ describe("/api/cron/subscription-checks", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
-    const [url, init] = fetchMock.mock.calls[0]!;
-
-    expect(url).toBe("https://api.resend.com/emails");
-
-    expect(init.headers).toEqual({ Authorization: "Bearer re_key", "Content-Type": "application/json" });
-
-    const payload = JSON.parse(init.body as string);
-
-    expect(payload.from).toBe("FleetGlance <alerts@alerts.example.co.uk>");
-    expect(payload.to).toEqual(["fleet@example.co.uk"]);
-    expect(payload.subject).toContain("payment");
-    expect(payload.html).toContain("Pro plan");
-    expect(payload.text).toContain("Pro plan");
+    expectAlertPayload(fetchMock, "fleet@example.co.uk");
   });
 
   it("uses the default email domain when none is configured", async () => {

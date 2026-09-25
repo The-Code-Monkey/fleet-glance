@@ -1,10 +1,17 @@
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}));
+  let body: Record<string, unknown>;
+
+  try {
+    body = await request.json();
+  } catch {
+    body = {};
+  }
+
   const registration = typeof body.registration === "string" ? body.registration.trim().toUpperCase() : "";
 
-  if (!registration) {
+  if (registration === "") {
     return NextResponse.json({ error: "A vehicle registration is required." }, { status: 400 });
   }
 

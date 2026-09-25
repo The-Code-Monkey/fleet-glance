@@ -1,11 +1,11 @@
 "use server";
 
-export async function addVehicle(formData: FormData) {
+export function addVehicle(formData: FormData) {
   const registration = String(formData.get("registration") ?? "")
     .trim()
     .toUpperCase();
 
-  if (!registration) {
+  if (registration === "") {
     return { error: "Enter a vehicle registration.", isOk: false };
   }
 
