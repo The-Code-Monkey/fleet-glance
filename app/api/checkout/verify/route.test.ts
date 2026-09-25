@@ -6,12 +6,12 @@ import { env } from "@/lib/env";
 import { GET } from "./route";
 
 const { retrieveMock, stripeMock } = vi.hoisted(() => {
-  const retrieveMock = vi.fn();
-  const stripeMock = vi.fn(function stripeFactory() {
-    return { checkout: { sessions: { retrieve: retrieveMock } } };
+  const retrieve = vi.fn();
+  const stripe = vi.fn(function stripeFactory() {
+    return { checkout: { sessions: { retrieve } } };
   });
 
-  return { retrieveMock, stripeMock };
+  return { retrieveMock: retrieve, stripeMock: stripe };
 });
 
 vi.mock("stripe", () => ({ Stripe: stripeMock }));

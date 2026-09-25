@@ -1,10 +1,14 @@
 // @vitest-environment node
-import { afterEach, beforeEach,  vi } from "vitest";
+import { afterEach, beforeEach, type Mock, vi } from "vitest";
 
 import { env } from "@/lib/env";
-import { firstCall } from "@/lib/mock";
+import { firstCall, parseEmailPayload, parseResponseJson } from "@/lib/mock";
 
 import { GET, POST } from "./route";
+
+type FetchProcedure = (input: RequestInfo | URL, init: RequestInit) => Promise<Response>;
+
+type MonthlyAlertResult = { results: { email: string; isOk: boolean }[]; sent: number };
 
 const recipient = {
   email: "fleet@example.co.uk",
@@ -25,14 +29,14 @@ function bodyRequest(payload: unknown, authorization?: string) {
   });
 }
 
-function expectResendAlert(fetchMock: ReturnType<typeof vi.fn>, to: string, subject: string) {
+function expectResendAlert(fetchMock: Mock<FetchProcedure>, to: string, subject: string) {
   const [, init] = firstCall(fetchMock);
 
   expect(firstCall(fetchMock)[0]).toBe("https://api.resend.com/emails");
   expect(init.method).toBe("POST");
   expect(init.headers).toEqual({ Authorization: "Bearer re_key", "Content-Type": "application/json" });
 
-  const payload = JSON.parse(init.body as string);
+  const payload = parseEmailPayload(init.body);
 
   expect(payload.from).toBe("FleetGlance <alerts@alerts.example.co.uk>");
   expect(payload.to).toEqual([to]);
@@ -139,7 +143,7 @@ describe("/api/cron/monthly-alerts", () => {
       process.env.RESEND_EMAIL_DOMAIN = "alerts.example.co.uk";
 
       const fetchMock = vi
-        .fn()
+        .fn<FetchProcedure>()
         .mockResolvedValueOnce(new Response(null, { status: 200 }))
         .mockResolvedValueOnce(new Response(null, { status: 400 }));
 
@@ -151,7 +155,7 @@ describe("/api/cron/monthly-alerts", () => {
 
       expect(response.status).toBe(200);
 
-      const json = await response.json();
+      const json = await parseResponseJson<MonthlyAlertResult>(response);
 
       expect(json.sent).toBe(1);
       expect(json.results).toEqual([
@@ -168,14 +172,14 @@ describe("/api/cron/monthly-alerts", () => {
       process.env.RESEND_API_KEY = "re_key";
       delete process.env.RESEND_EMAIL_DOMAIN;
 
-      const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+      const fetchMock = vi.fn<FetchProcedure>().mockResolvedValue(new Response(null, { status: 200 }));
 
       vi.stubGlobal("fetch", fetchMock);
 
       await POST(bodyRequest({ recipients: [recipient] }));
 
       const [, init] = firstCall(fetchMock);
-      const payload = JSON.parse(init.body as string);
+      const payload = parseEmailPayload(init.body);
 
       expect(payload.from).toBe("FleetGlance <alerts@fleetglance.co.uk>");
     });

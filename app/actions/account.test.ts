@@ -4,24 +4,31 @@ import { cancelSubscription, changePassword, deleteAccount, updateAccountEmail, 
 
 const { adminMock, anonClientMock, stripeMock, subscriptionsCancelMock, subscriptionsListMock, supabaseMock } =
   vi.hoisted(() => {
-    const supabaseMock = { auth: { getUser: vi.fn() } };
-    const adminMock = {
+    const supabase = { auth: { getUser: vi.fn() } };
+    const admin = {
       auth: { admin: { deleteUser: vi.fn(), updateUserById: vi.fn() } },
       from: vi.fn(),
     };
-    const anonClientMock = { auth: { signInWithPassword: vi.fn() } };
-    const subscriptionsCancelMock = vi.fn();
-    const subscriptionsListMock = vi.fn();
-    const stripeMock = vi.fn(function stripeFactory() {
-        return {
-          subscriptions: {
-            cancel: subscriptionsCancelMock,
-            list: subscriptionsListMock,
-          },
-        };
-      });
+    const anonClient = { auth: { signInWithPassword: vi.fn() } };
+    const subscriptionsCancel = vi.fn();
+    const subscriptionsList = vi.fn();
+    const stripe = vi.fn(function stripeFactory() {
+      return {
+        subscriptions: {
+          cancel: subscriptionsCancel,
+          list: subscriptionsList,
+        },
+      };
+    });
 
-    return { adminMock, anonClientMock, stripeMock, subscriptionsCancelMock, subscriptionsListMock, supabaseMock };
+    return {
+      adminMock: admin,
+      anonClientMock: anonClient,
+      stripeMock: stripe,
+      subscriptionsCancelMock: subscriptionsCancel,
+      subscriptionsListMock: subscriptionsList,
+      supabaseMock: supabase,
+    };
   });
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: () => supabaseMock }));
@@ -30,16 +37,16 @@ vi.mock("@supabase/supabase-js", () => ({ createClient: () => anonClientMock }))
 vi.mock("stripe", () => ({ Stripe: stripeMock }));
 
 interface RowBuilder<T> {
-  data: T;
-  error: null;
+  readonly data: T;
+  readonly error: null;
 }
 
 function from(
   selects: {
-    accounts:
-      | RowBuilder<{ stripeCustomerId: string | null } | null>
-      | ((value: string) => RowBuilder<{ stripeCustomerId: string | null } | null>);
-    profiles: RowBuilder<{ accountId: string; email: string | null } | null>;
+    readonly accounts:
+      | RowBuilder<{ readonly stripeCustomerId: string | null } | null>
+      | ((value: string) => RowBuilder<{ readonly stripeCustomerId: string | null } | null>);
+    readonly profiles: RowBuilder<{ readonly accountId: string; readonly email: string | null } | null>;
   },
   updateError: unknown = null
 ) {

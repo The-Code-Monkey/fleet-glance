@@ -1,25 +1,25 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export interface DashboardVehicle {
-  id: string;
-  mot: VehicleStatus;
-  motDate: string;
-  recalls: number;
-  registration: string;
-  tax: VehicleStatus;
-  vehicle: string;
+  readonly id: string;
+  readonly mot: VehicleStatus;
+  readonly motDate: string;
+  readonly recalls: number;
+  readonly registration: string;
+  readonly tax: VehicleStatus;
+  readonly vehicle: string;
 }
 export interface FleetData {
-  hasAccountName: boolean;
-  accountId: string;
-  accountInitial: string;
-  accountName: string;
+  readonly hasAccountName: boolean;
+  readonly accountId: string;
+  readonly accountInitial: string;
+  readonly accountName: string;
 
-  cancelled: boolean;
-  date: string;
-  greetingName: string;
-  heading: string;
-  vehicles: DashboardVehicle[];
+  readonly cancelled: boolean;
+  readonly date: string;
+  readonly greetingName: string;
+  readonly heading: string;
+  readonly vehicles: readonly DashboardVehicle[];
 }
 export type VehicleStatus = "Valid" | "Due soon" | "Expired";
 

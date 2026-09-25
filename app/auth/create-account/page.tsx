@@ -2,12 +2,9 @@ import { redirect } from "next/navigation";
 
 import { AuthForm } from "@/app/components/auth-form";
 
-export default async function CreateAccountPage({
-  searchParams: searchParameters,
-}: {
+type CreateAccountPageProps = { readonly searchParams: Promise<{ email?: string; session_id?: string }> };
 
-  readonly searchParams: Promise<{ email?: string; session_id?: string }>;
-}) {
+export default async function CreateAccountPage({ searchParams: searchParameters }: CreateAccountPageProps) {
   const parameters = await searchParameters;
 
   if (parameters.email === undefined || parameters.email === "") {

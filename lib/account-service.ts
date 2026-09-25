@@ -7,14 +7,21 @@ import { createClient as createServerClient } from "@/lib/supabase/server";
 
 export type AccountActionResult = { isOk: true; message: string } | { error: string; isOk: false };
 
-export async function accountContext(userId: string) {
+export type AccountContext = {
+  admin: ReturnType<typeof createAdminClient>;
+  profile: { email: string | null; accountId: string | null } | null;
+};
+
+export async function accountContext(userId: string): Promise<AccountContext> {
   const admin = createAdminClient();
   const { data: profile } = await admin.from("profiles").select("email, accountId:account_id").eq("id", userId).single();
 
-  return { admin, profile };
+  return { admin, profile: (profile ?? null) as AccountContext["profile"] };
 }
 
-export async function currentUser() {
+export type SessionUser = { id: string };
+
+export async function currentUser(): Promise<SessionUser> {
   const supabase = await createServerClient();
   const {
     data: { user },
@@ -24,7 +31,7 @@ export async function currentUser() {
     throw new Error("Not signed in");
   }
 
-  return user;
+  return user as SessionUser;
 }
 
 export async function replaceAccountEmail(

@@ -8,7 +8,7 @@ async function GET(request: Request) {
   const requestUrl = readonlyURL(request.url);
   const code = validatedExchangeCode(requestUrl?.searchParams.get("code") ?? null);
   const destination = safeDestination(requestUrl?.searchParams.get("next") ?? null);
-  const origin = requestUrl?.origin;
+  const requestOrigin = requestUrl?.origin;
 
   if (code !== null) {
     const supabase = await createClient();
@@ -16,12 +16,12 @@ async function GET(request: Request) {
 
     if (error) {
       return NextResponse.redirect(
-        readonlyURL("/auth/login?error=auth_callback", origin)?.toString() ?? "/auth/login?error=auth_callback"
+        readonlyURL("/auth/login?error=auth_callback", requestOrigin)?.toString() ?? "/auth/login?error=auth_callback"
       );
     }
   }
 
-  return NextResponse.redirect(readonlyURL(destination, origin)?.toString() ?? destination);
+  return NextResponse.redirect(readonlyURL(destination, requestOrigin)?.toString() ?? destination);
 }
 
 export { GET };

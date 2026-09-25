@@ -1,4 +1,4 @@
-import { isUnauthorizedRequest, parsedJsonBody, type Recipient, resendConfig, sendMonthlyAlerts } from "@/lib/cron";
+import { isUnauthorizedRequest, parsedRecipients, resendConfig, sendMonthlyAlerts } from "@/lib/cron";
 
 function GET(request: Request) {
   if (isUnauthorizedRequest(request)) {
@@ -13,7 +13,7 @@ async function POST(request: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const recipients = (((await parsedJsonBody(request)) as { recipients?: Recipient[] } | null)?.recipients ?? []);
+  const recipients = await parsedRecipients(request);
 
   if (recipients.length === 0) {
     return Response.json({ sent: 0 });

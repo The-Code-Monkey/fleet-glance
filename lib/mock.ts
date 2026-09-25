@@ -7,3 +7,25 @@ export function firstCall<T>(mock: { mock: { calls: T[] } }): T {
 
   return call;
 }
+
+export function parseJson<T>(text: string): T {
+  return JSON.parse(text) as T;
+}
+
+export async function parseResponseJson<T>(response: Response): Promise<T> {
+  const value: unknown = await response.json();
+
+  return value as T;
+}
+
+export type EmailPayload = {
+  from: string;
+  to: string[];
+  subject: string;
+  html: string;
+  text: string;
+};
+
+export function parseEmailPayload(body: unknown): EmailPayload {
+  return parseJson<EmailPayload>(String(body));
+}

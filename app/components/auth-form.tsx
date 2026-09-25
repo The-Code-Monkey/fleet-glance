@@ -4,8 +4,8 @@ import { type ChangeEvent, type SyntheticEvent, useCallback, useState } from "re
 import { readonlyURL } from "readonly-types";
 
 import { linkStripeAccount } from "@/app/actions/stripe";
+import { signInWithPassword, signUpWithPassword } from "@/lib/auth";
 import { confirmationMessage, submitButtonLabel } from "@/lib/auth-form-utils";
-import { createClient } from "@/lib/supabase/client";
 
 const paymentLinkFailure = "Your payment is confirmed, but we could not link it to your account. Contact hello@fleetglance.co.uk with your order reference.";
 
@@ -18,13 +18,14 @@ export function AuthForm({
   readonly mode: "login" | "signup";
   readonly sessionId?: string;
 }) {
-  const supabase = createClient();
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  async function linkStripePayment(result: { data: { user?: { id?: string } | null } }): Promise<void> {
+  async function linkStripePayment(result: {
+    readonly data: { readonly user?: { readonly id?: string } | null };
+  }): Promise<void> {
     const userId = result.data.user?.id;
 
     if (userId === undefined || userId === "" || sessionId === "") {
@@ -42,7 +43,9 @@ export function AuthForm({
     }
   }
 
-  function ensureSignupConfirmedSession(result: { data: { session?: { access_token: string } | null } }): void {
+  function ensureSignupConfirmedSession(result: {
+    readonly data: { readonly session?: { readonly access_token: string } | null };
+  }): void {
     if (result.data.session !== null && result.data.session !== undefined) {
       return;
     }
@@ -51,7 +54,10 @@ export function AuthForm({
   }
 
   async function finishSignIn(result: {
-    data: { session?: { access_token: string } | null; user?: { id?: string } | null };
+    readonly data: {
+      readonly session?: { readonly access_token: string } | null;
+      readonly user?: { readonly id?: string } | null;
+    };
   }): Promise<void> {
     if (mode !== "signup") {
       globalThis.location.assign("/dashboard");
@@ -72,12 +78,8 @@ export function AuthForm({
 
     const result =
       mode === "login"
-        ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({
-            email,
-            options: { emailRedirectTo: `${callbackUrl}?next=${encodeURIComponent("/auth/login")}` },
-            password,
-          });
+        ? await signInWithPassword(email, password)
+        : await signUpWithPassword(email, password, callbackUrl);
 
     if (result.error !== null && result.error !== undefined) {
       setMessage(confirmationMessage(result.error));

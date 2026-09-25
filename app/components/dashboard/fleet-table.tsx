@@ -13,7 +13,7 @@ function FleetTable({
 }: {
   readonly notice: string;
   readonly onRefresh: () => void;
-  readonly vehicles: Vehicle[];
+  readonly vehicles: readonly Vehicle[];
 }) {
   return (
     <section className="fleet-section">
