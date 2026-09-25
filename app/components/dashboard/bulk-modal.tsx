@@ -1,3 +1,5 @@
+import { type ChangeEvent, type MouseEvent, useCallback } from "react";
+
 export function BulkModal({
   addBulkVehicles,
   bulkPlates,
@@ -9,14 +11,26 @@ export function BulkModal({
   readonly close: () => void;
   readonly setBulkPlates: (value: string) => void;
 }) {
+  const handleMouseDown = useCallback(
+    (event: MouseEvent<HTMLDivElement>) => {
+      if (event.target === event.currentTarget) {
+        close();
+      }
+    },
+    [close]
+  );
+
+  const handlePlatesChange = useCallback(
+    (event: ChangeEvent<HTMLTextAreaElement>) => {
+      setBulkPlates(event.target.value);
+    },
+    [setBulkPlates]
+  );
+
   return (
     <div
       className="modal-backdrop"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          close();
-        }
-      }}
+      onMouseDown={handleMouseDown}
       role="presentation"
     >
       <section aria-labelledby="bulk-title" aria-modal="true" className="bulk-modal" role="dialog">
@@ -30,9 +44,7 @@ export function BulkModal({
           <label htmlFor="bulk-registrations">Vehicle registrations</label>
           <textarea
             id="bulk-registrations"
-            onChange={(event) => {
-              setBulkPlates(event.target.value);
-            }}
+            onChange={handlePlatesChange}
             rows={6}
             value={bulkPlates}
           />

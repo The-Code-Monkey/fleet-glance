@@ -1,3 +1,5 @@
+import { type ChangeEvent, useCallback } from "react";
+
 export function AddVehicleSection({
   addVehicle,
   plate,
@@ -7,6 +9,13 @@ export function AddVehicleSection({
   readonly plate: string;
   readonly setPlate: (value: string) => void;
 }) {
+  const handlePlateChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      setPlate(event.target.value);
+    },
+    [setPlate]
+  );
+
   return (
     <section className="add-section" id="add-vehicle">
       <p className="eyebrow">New vehicle</p>
@@ -17,9 +26,7 @@ export function AddVehicleSection({
         <div className="form-row">
           <input
             id="registration"
-            onChange={(event) => {
-              setPlate(event.target.value);
-            }}
+            onChange={handlePlateChange}
             placeholder="e.g. LK21 XPT"
             value={plate}
           />

@@ -15,15 +15,6 @@ function FleetTable({
   readonly onRefresh: () => void;
   readonly vehicles: Vehicle[];
 }) {
-  function Status({ value }: { readonly value: VehicleStatus }) {
-    return (
-      <span data-status={statusTones[value]}>
-        <i aria-hidden="true" />
-        {value}
-      </span>
-    );
-  }
-
   return (
     <section className="fleet-section">
       <div className="section-heading">
@@ -58,11 +49,17 @@ function FleetTable({
                 </td>
                 <td>{vehicle.vehicle}</td>
                 <td>
-                  <Status value={vehicle.mot} />
+                  <span data-status={statusTones[vehicle.mot]}>
+                    <i aria-hidden="true" />
+                    {vehicle.mot}
+                  </span>
                   <small>{vehicle.motDate}</small>
                 </td>
                 <td>
-                  <Status value={vehicle.tax} />
+                  <span data-status={statusTones[vehicle.tax]}>
+                    <i aria-hidden="true" />
+                    {vehicle.tax}
+                  </span>
                 </td>
                 <td>
                   <span className={vehicle.recalls ? "recall-count" : "recall-clear"}>
