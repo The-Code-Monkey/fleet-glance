@@ -34,7 +34,7 @@ describe("CreateAccountPage", () => {
     const searchParameters = Promise.resolve<{ email?: string; session_id?: string }>({
       email: "fleet@company.co.uk",
     });
-    const element = await (CreateAccountPage as any)({ searchParams: searchParameters });
+    const element = await CreateAccountPage({ searchParams: searchParameters });
 
     expect(authFormMock).not.toHaveBeenCalled();
     expect(element.type).toBe(authFormMock);
@@ -48,7 +48,7 @@ describe("CreateAccountPage", () => {
       email: "fleet@company.co.uk",
       session_id: "cs_live_123",
     });
-    const element = await (CreateAccountPage as any)({ searchParams: searchParameters });
+    const element = await CreateAccountPage({ searchParams: searchParameters });
 
     expect(element.props).toEqual({ initialEmail: "fleet@company.co.uk", mode: "signup", sessionId: "cs_live_123" });
   });

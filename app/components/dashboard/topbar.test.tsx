@@ -5,10 +5,10 @@ import { vi } from "vitest"
 import { Topbar } from "./topbar"
 
 const { assignMock, supabaseMock } = vi.hoisted(() => {
-  const supabaseMock = { auth: { signOut: vi.fn() } }
-  const assignMock = vi.fn()
+  const supabase = { auth: { signOut: vi.fn() } }
+  const assign = vi.fn()
 
-  return { assignMock, supabaseMock }
+  return { assignMock: assign, supabaseMock: supabase }
 })
 
 vi.mock("@/lib/supabase/client", () => ({

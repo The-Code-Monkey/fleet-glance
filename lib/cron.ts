@@ -26,6 +26,16 @@ export async function parsedJsonBody(request: Request): Promise<unknown> {
   }
 }
 
+export async function parsedRecipients(request: Request): Promise<Recipient[]> {
+  const body = await parsedJsonBody(request);
+
+  if (typeof body !== "object" || body === null || !("recipients" in body) || !Array.isArray(body.recipients)) {
+    return [];
+  }
+
+  return body.recipients as Recipient[];
+}
+
 export function resendHeaders(apiKey: string): Record<string, string> {
   return {
     Authorization: `Bearer ${apiKey}`,

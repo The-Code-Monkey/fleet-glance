@@ -1,6 +1,6 @@
 import { addVehicle } from "./vehicle-actions";
 
-function form(values: { [key: string]: string }) {
+function form(values: { readonly [key: string]: string }) {
   const data = new FormData();
 
   for (const [key, value] of Object.entries(values)) {

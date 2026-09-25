@@ -11,6 +11,15 @@
   ],
   "root": true,
   "rules": {
+    "camelcase": [
+      "error",
+      {
+        "properties": "always",
+        "allow": [
+          "^[a-z][a-z0-9_]*(_[a-z0-9]+)+$"
+        ]
+      }
+    ],
     "putout/putout": "off",
     "react/jsx-no-leaked-render": "off",
     "testing-library/prefer-user-event": "off",

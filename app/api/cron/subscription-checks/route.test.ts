@@ -1,10 +1,12 @@
 // @vitest-environment node
-import { afterEach, beforeEach,  vi } from "vitest";
+import { afterEach, beforeEach, type Mock, vi } from "vitest";
 
 import { env } from "@/lib/env";
-import { firstCall } from "@/lib/mock";
+import { firstCall, parseEmailPayload } from "@/lib/mock";
 
 import { GET } from "./route";
+
+type FetchProcedure = (input: RequestInfo | URL, init: RequestInit) => Promise<Response>;
 
 const accountsSelectMock = vi.fn();
 const profilesSelectMock = vi.fn();
@@ -24,13 +26,13 @@ vi.mock("stripe", () => ({
   },
 }));
 
-function expectAlertPayload(fetchMock: ReturnType<typeof vi.fn>, to: string) {
-  const [url, init] = firstCall(fetchMock);
+function expectAlertPayload(fetchMock: Mock<FetchProcedure>, to: string) {
+  const [, init] = firstCall(fetchMock);
 
-  expect(url).toBe("https://api.resend.com/emails");
+  expect(firstCall(fetchMock)[0]).toBe("https://api.resend.com/emails");
   expect(init.headers).toEqual({ Authorization: "Bearer re_key", "Content-Type": "application/json" });
 
-  const payload = JSON.parse(init.body as string);
+  const payload = parseEmailPayload(init.body);
 
   expect(payload.from).toBe("FleetGlance <alerts@alerts.example.co.uk>");
   expect(payload.to).toEqual([to]);
@@ -133,7 +135,7 @@ describe("/api/cron/subscription-checks", () => {
     process.env.RESEND_EMAIL_DOMAIN = "alerts.example.co.uk";
     subscriptionsListMock.mockResolvedValue({ data: [{ status: "past_due" }] });
 
-    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+    const fetchMock = vi.fn<FetchProcedure>().mockResolvedValue(new Response(null, { status: 200 }));
 
     vi.stubGlobal("fetch", fetchMock);
 
@@ -152,14 +154,14 @@ describe("/api/cron/subscription-checks", () => {
     delete process.env.RESEND_EMAIL_DOMAIN;
     subscriptionsListMock.mockResolvedValue({ data: [{ status: "unpaid" }] });
 
-    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+    const fetchMock = vi.fn<FetchProcedure>().mockResolvedValue(new Response(null, { status: 200 }));
 
     vi.stubGlobal("fetch", fetchMock);
 
     await GET(new Request("http://localhost/api/cron/subscription-checks"));
 
     const [, init] = firstCall(fetchMock);
-    const payload = JSON.parse(init.body as string);
+    const payload = parseEmailPayload(init.body);
 
     expect(payload.from).toBe("FleetGlance <alerts@fleetglance.co.uk>");
   });

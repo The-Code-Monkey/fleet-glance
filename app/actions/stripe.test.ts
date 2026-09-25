@@ -1,34 +1,71 @@
-import { afterEach, beforeEach,  vi } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 
 import { env } from "@/lib/env";
 import { firstCall } from "@/lib/mock";
 
 import { linkStripeAccount, startFleetGlanceCheckout } from "./stripe";
 
-const { createSessionMock, customersListMock, retrieveMock, stripeMock } = vi.hoisted(() => {
-  const createSessionMock = vi.fn();
-  const retrieveMock = vi.fn();
-  const customersListMock = vi.fn();
-  const stripeMock = vi.fn(function stripeFactory() {
-      return {
-        checkout: { sessions: { create: createSessionMock, retrieve: retrieveMock } },
-        customers: { list: customersListMock },
-      };
-    });
+type CheckoutLineItem = {
+  readonly price_data: {
+    readonly currency: string;
+    readonly recurring: { readonly interval: "month" | "year" };
+    readonly unit_amount: number;
+    readonly product_data: { readonly description: string; readonly name: string };
+  };
+};
 
-  return { createSessionMock, customersListMock, retrieveMock, stripeMock };
+type CheckoutParameters = {
+  readonly mode: "subscription";
+  readonly line_items: readonly CheckoutLineItem[];
+  readonly success_url: string;
+  readonly cancel_url: string;
+  readonly billing_address_collection: string;
+  readonly metadata: { readonly [key: string]: string };
+};
+
+type RetrievedCheckoutSession = {
+  customer: string | null;
+  customer_details?: { email: string };
+  metadata?: { plan: string };
+  payment_status: string;
+};
+
+type StripeCustomerList = { data: { id: string }[] };
+
+function firstLineItem(parameters: CheckoutParameters): CheckoutLineItem {
+  const item = parameters.line_items[0];
+
+  if (item === undefined) {
+    throw new Error("Expected at least one checkout line item.");
+  }
+
+  return item;
+}
+
+const { createSessionMock, customersListMock, retrieveMock, stripeMock } = vi.hoisted(() => {
+  const createSession = vi.fn<(parameters: CheckoutParameters) => Promise<{ url?: string }>>();
+  const retrieve = vi.fn<() => Promise<RetrievedCheckoutSession>>();
+  const customersList = vi.fn<() => Promise<StripeCustomerList>>();
+  const stripe = vi.fn(function stripeFactory() {
+    return {
+      checkout: { sessions: { create: createSession, retrieve } },
+      customers: { list: customersList },
+    };
+  });
+
+  return { createSessionMock: createSession, customersListMock: customersList, retrieveMock: retrieve, stripeMock: stripe };
 });
 
 vi.mock("stripe", () => ({ Stripe: stripeMock }));
 
 const { adminFromMock, setDefaultAdminFrom, updateMock } = vi.hoisted(() => {
-  const updateMock = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) });
-  const adminFromMock = vi.fn();
+  const update = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) });
+  const adminFrom = vi.fn();
 
-  function setDefaultAdminFrom() {
-    adminFromMock.mockImplementation((table: string) => {
+  function defaultAdminFrom() {
+    adminFrom.mockImplementation((table: string) => {
       if (table === "accounts") {
-        return { update: updateMock };
+        return { update };
       }
 
       return {
@@ -43,7 +80,7 @@ const { adminFromMock, setDefaultAdminFrom, updateMock } = vi.hoisted(() => {
     });
   }
 
-  return { adminFromMock, setDefaultAdminFrom, updateMock };
+  return { adminFromMock: adminFrom, setDefaultAdminFrom: defaultAdminFrom, updateMock: update };
 });
 
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ from: adminFromMock }) }));
@@ -86,11 +123,11 @@ describe("startFleetGlanceCheckout", () => {
     const [parameters] = firstCall(createSessionMock);
 
     expect(parameters.mode).toBe("subscription");
-    expect(parameters.line_items[0].price_data.unit_amount).toBe(500);
-    expect(parameters.line_items[0].price_data.currency).toBe("gbp");
-    expect(parameters.line_items[0].price_data.recurring.interval).toBe("month");
-    expect(parameters.line_items[0].price_data.product_data.name).toBe("Standard plan · monthly");
-    expect(parameters.line_items[0].price_data.product_data.description).toContain("Includes 5 vehicles.");
+    expect(firstLineItem(parameters).price_data.unit_amount).toBe(500);
+    expect(firstLineItem(parameters).price_data.currency).toBe("gbp");
+    expect(firstLineItem(parameters).price_data.recurring.interval).toBe("month");
+    expect(firstLineItem(parameters).price_data.product_data.name).toBe("Standard plan · monthly");
+    expect(firstLineItem(parameters).price_data.product_data.description).toContain("Includes 5 vehicles.");
     expect(parameters.success_url).toContain("/?checkout=success&session_id={CHECKOUT_SESSION_ID}");
     expect(parameters.cancel_url).toContain("/?checkout=cancelled");
     expect(parameters.billing_address_collection).toBe("required");
@@ -102,7 +139,7 @@ describe("startFleetGlanceCheckout", () => {
 
     const [parameters] = firstCall(createSessionMock);
 
-    expect(parameters.line_items[0].price_data.unit_amount).toBe(500 + 2 * 200);
+    expect(firstLineItem(parameters).price_data.unit_amount).toBe(500 + 2 * 200);
   });
 
   it("ignores negative vehicle counts for pricing", async () => {
@@ -110,7 +147,7 @@ describe("startFleetGlanceCheckout", () => {
 
     const [parameters] = firstCall(createSessionMock);
 
-    expect(parameters.line_items[0].price_data.unit_amount).toBe(500);
+    expect(firstLineItem(parameters).price_data.unit_amount).toBe(500);
   });
 
   it("applies the yearly multiplier (12 months at 5% off)", async () => {
@@ -118,9 +155,9 @@ describe("startFleetGlanceCheckout", () => {
 
     const [parameters] = firstCall(createSessionMock);
 
-    expect(parameters.line_items[0].price_data.unit_amount).toBe(5700 + Math.round(5 * 200 * 11.4));
-    expect(parameters.line_items[0].price_data.recurring.interval).toBe("year");
-    expect(parameters.line_items[0].price_data.product_data.name).toBe("Standard plan · yearly");
+    expect(firstLineItem(parameters).price_data.unit_amount).toBe(5700 + Math.round(5 * 200 * 11.4));
+    expect(firstLineItem(parameters).price_data.recurring.interval).toBe("year");
+    expect(firstLineItem(parameters).price_data.product_data.name).toBe("Standard plan · yearly");
   });
 
   it("uses the higher pro extra-vehicle rate", async () => {
@@ -128,7 +165,7 @@ describe("startFleetGlanceCheckout", () => {
 
     const [parameters] = firstCall(createSessionMock);
 
-    expect(parameters.line_items[0].price_data.unit_amount).toBe(1200 + 3 * 400);
+    expect(firstLineItem(parameters).price_data.unit_amount).toBe(1200 + 3 * 400);
   });
 
   it("throws when the session has no checkout url", async () => {

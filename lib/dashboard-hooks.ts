@@ -45,7 +45,7 @@ export function useDashboardState(fleet: FleetData) {
   const [accountInitial, setAccountInitial] = useState(fleet.accountInitial);
   const [date, setDate] = useState(fleet.date);
   const [heading, setHeading] = useState(fleet.heading);
-  const [vehicles, setVehicles] = useState<Vehicle[]>(fleet.vehicles);
+  const [vehicles, setVehicles] = useState<Vehicle[]>(() => [...fleet.vehicles]);
 
   function applyFleet(incomingFleet: FleetData) {
     setAccountId(incomingFleet.accountId);
@@ -53,7 +53,7 @@ export function useDashboardState(fleet: FleetData) {
     setAccountInitial(incomingFleet.accountInitial);
     setDate(incomingFleet.date);
     setHeading(incomingFleet.heading);
-    setVehicles(incomingFleet.vehicles);
+    setVehicles([...incomingFleet.vehicles]);
   }
 
   async function reloadFleet() {

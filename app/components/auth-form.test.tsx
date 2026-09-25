@@ -6,17 +6,27 @@ import { firstCall } from "@/lib/mock";
 
 import { AuthForm } from "./auth-form";
 
+type AuthResponse = { data: Record<string, unknown>; error: { message: string } | null };
+
 const { assignMock, linkStripeAccountMock, supabaseMock } = vi.hoisted(() => {
-  const supabaseMock = {
+  const supabase = {
     auth: {
-      signInWithPassword: vi.fn(),
-      signUp: vi.fn(),
+      signInWithPassword: vi.fn<
+        (parameters: { readonly email: string; readonly password: string }) => Promise<AuthResponse>
+      >(),
+      signUp: vi.fn<
+        (parameters: {
+          readonly email: string;
+          readonly options: { readonly emailRedirectTo: string };
+          readonly password: string;
+        }) => Promise<AuthResponse>
+      >(),
     },
   };
-  const assignMock = vi.fn();
-  const linkStripeAccountMock = vi.fn();
+  const assign = vi.fn();
+  const linkStripeAccount = vi.fn();
 
-  return { assignMock, linkStripeAccountMock, supabaseMock };
+  return { assignMock: assign, linkStripeAccountMock: linkStripeAccount, supabaseMock: supabase };
 });
 
 vi.mock("@/lib/supabase/client", () => ({
@@ -193,14 +203,15 @@ describe("AuthForm", () => {
   it("disables the submit button and shows a loading label while submitting", async () => {
     const user = userEvent.setup();
 
-    let resolveSubmission: ((value: { data: { session: null }; error: null }) => void) | null = null;
+    let resolveSubmission: ((value: { readonly data: { readonly session: null }; readonly error: null }) => void) | null =
+      null;
 
-    function settleSubmission(value: { data: { session: null }; error: null }): void {
+    function settleSubmission(value: { readonly data: { readonly session: null }; readonly error: null }): void {
       resolveSubmission?.(value);
     }
 
     supabaseMock.auth.signInWithPassword.mockReturnValue(
-      new Promise<{ data: { session: null }; error: null }>((resolve) => {
+      new Promise<{ readonly data: { readonly session: null }; readonly error: null }>((resolve) => {
         resolveSubmission = resolve;
       })
     );
