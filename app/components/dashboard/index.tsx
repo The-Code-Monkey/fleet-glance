@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { type FormEvent, useCallback } from "react";
 
 import {
   useBulkImport,
@@ -31,6 +31,20 @@ export default function Dashboard({ fleet }: { readonly fleet: FleetData }) {
     setNotice("Fleet data is up to date");
   }, [reloadFleet, setNotice]);
 
+  const handleAddVehicle = useCallback(
+    (event: FormEvent<HTMLFormElement>) => {
+      void addVehicle(event);
+    },
+    [addVehicle]
+  );
+
+  const handleAddBulkVehicles = useCallback(
+    (event: FormEvent<HTMLFormElement>) => {
+      void addBulkVehicles(event);
+    },
+    [addBulkVehicles]
+  );
+
   return (
     <div className="app-shell">
       <Sidebar active="dashboard" />
@@ -49,13 +63,13 @@ export default function Dashboard({ fleet }: { readonly fleet: FleetData }) {
           <>
             {Boolean(isBulkOpen) && (
               <BulkModal
-                addBulkVehicles={addBulkVehicles}
+                addBulkVehicles={handleAddBulkVehicles}
                 bulkPlates={bulkPlates}
                 close={close}
                 setBulkPlates={setBulkPlates}
               />
             )}
-            <AddVehicleSection addVehicle={addVehicle} plate={plate} setPlate={setPlate} />
+            <AddVehicleSection addVehicle={handleAddVehicle} plate={plate} setPlate={setPlate} />
           </>
         )}
       </main>

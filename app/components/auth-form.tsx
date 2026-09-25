@@ -1,6 +1,6 @@
 "use client";
 
-import { type SyntheticEvent, useState } from "react";
+import { type ChangeEvent, type SyntheticEvent, useCallback, useState } from "react";
 import { readonlyURL } from "readonly-types";
 
 import { linkStripeAccount } from "@/app/actions/stripe";
@@ -88,6 +88,27 @@ export function AuthForm({
     setIsLoading(false);
   }
 
+  const handleEmailChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      setEmail(event.target.value);
+    },
+    [setEmail]
+  );
+
+  const handlePasswordChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      setPassword(event.target.value);
+    },
+    [setPassword]
+  );
+
+  const handleSubmit = useCallback(
+    (event: SyntheticEvent<HTMLFormElement>) => {
+      void submit(event);
+    },
+    [submit]
+  );
+
   return (
     <main className="auth-shell">
       <section className="auth-card">
@@ -105,14 +126,12 @@ export function AuthForm({
               : "Your payment is complete. Create your FleetGlance password to access your dashboard."}
           </p>
         </div>
-        <form className="auth-form" onSubmit={submit}>
+        <form className="auth-form" onSubmit={handleSubmit}>
           <label htmlFor="auth-email">Work email</label>
           <input
             autoComplete="email"
             id="auth-email"
-            onChange={(event) => {
-              setEmail(event.target.value);
-            }}
+            onChange={handleEmailChange}
             placeholder="you@company.co.uk"
             required
             type="email"
@@ -123,9 +142,7 @@ export function AuthForm({
             autoComplete={mode === "login" ? "current-password" : "new-password"}
             id="auth-password"
             minLength={8}
-            onChange={(event) => {
-              setPassword(event.target.value);
-            }}
+            onChange={handlePasswordChange}
             placeholder="At least 8 characters"
             required
             type="password"

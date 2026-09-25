@@ -57,6 +57,8 @@ const sampleFleet = {
   ],
 };
 
+const cancelledFleet = { ...sampleFleet, cancelled: true };
+
 async function renderDashboard() {
   const view = render(<Dashboard fleet={sampleFleet} />);
 
@@ -204,7 +206,7 @@ describe("Dashboard", () => {
 
   it("hides add-vehicle controls and shows a notice when the account is cancelled", async () => {
     supabaseMock.auth.getUser.mockResolvedValue({ data: { user: { id: "1" } } });
-    render(<Dashboard fleet={{ ...sampleFleet, cancelled: true }} />);
+    render(<Dashboard fleet={cancelledFleet} />);
     expect(await screen.findByText("Good morning, Rowan.")).toBeInTheDocument();
     expect(screen.getByText(/Your subscription has been cancelled/v)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "＋ Add bulk VRMs" })).not.toBeInTheDocument();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { signOut } from "@/lib/sign-out";
 
@@ -17,6 +17,14 @@ export function Topbar({
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+  const toggleMenu = useCallback(() => {
+    setIsMenuOpen((isOpen) => !isOpen);
+  }, [setIsMenuOpen]);
+
+  const handleLogOut = useCallback(() => {
+    void signOut();
+  }, [signOut]);
+
   return (
     <header className="topbar">
         <p className="eyebrow">{date}</p>
@@ -26,9 +34,7 @@ export function Topbar({
           aria-expanded={isMenuOpen}
           aria-haspopup="menu"
           className="profile-trigger"
-          onClick={() => {
-            setIsMenuOpen((isOpen) => !isOpen);
-          }}
+          onClick={toggleMenu}
           type="button"
         >
           <span className="avatar">{accountInitial}</span>
@@ -41,7 +47,7 @@ export function Topbar({
             <a href="/dashboard/settings" role="menuitem">
               ⚙ Account settings
             </a>
-            <button onClick={signOut} role="menuitem" type="button">
+            <button onClick={handleLogOut} role="menuitem" type="button">
               Log out
             </button>
           </div>

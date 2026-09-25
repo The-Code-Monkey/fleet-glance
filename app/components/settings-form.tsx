@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type ChangeEvent, type FormEvent, useCallback, useState } from "react";
 
 import {
   cancelSubscription,
@@ -47,6 +47,71 @@ export function SettingsForm({
 
   const planLabel = planLabels[plan] ?? "Standard";
 
+  const handleNameChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      setName(event.target.value);
+    },
+    [setName]
+  );
+
+  const handleSubmitName = useCallback(
+    (event: FormEvent<HTMLFormElement>) => {
+      void run(
+        event,
+        () => updateAccountName(name, String(new FormData(event.currentTarget).get("password") ?? ""))
+      );
+    },
+    [name, run]
+  );
+
+  const handleSubmitEmail = useCallback(
+    (event: FormEvent<HTMLFormElement>) => {
+      void run(
+        event,
+        () =>
+          updateAccountEmail(
+            String(new FormData(event.currentTarget).get("email") ?? ""),
+            String(new FormData(event.currentTarget).get("password") ?? "")
+          )
+      );
+    },
+    [run]
+  );
+
+  const handleSubmitPassword = useCallback(
+    (event: FormEvent<HTMLFormElement>) => {
+      void run(
+        event,
+        () =>
+          changePassword(
+            String(new FormData(event.currentTarget).get("password") ?? ""),
+            String(new FormData(event.currentTarget).get("newPassword") ?? "")
+          )
+      );
+    },
+    [run]
+  );
+
+  const handleSubmitCancel = useCallback(
+    (event: FormEvent<HTMLFormElement>) => {
+      void run(
+        event,
+        () => cancelSubscription(String(new FormData(event.currentTarget).get("password") ?? ""))
+      );
+    },
+    [run]
+  );
+
+  const handleSubmitDelete = useCallback(
+    (event: FormEvent<HTMLFormElement>) => {
+      void run(
+        event,
+        () => deleteAccount(String(new FormData(event.currentTarget).get("password") ?? ""))
+      );
+    },
+    [run]
+  );
+
   return (
     <div className="settings-grid">
       {status ? (
@@ -60,19 +125,12 @@ export function SettingsForm({
         <p>This is how your fleet appears in the dashboard.</p>
         <form
           className="settings-form"
-          onSubmit={async (event) => {
-            await run(
-              event,
-              async () => await updateAccountName(name, new FormData(event.currentTarget).get("password") as string)
-            );
-          }}
+          onSubmit={handleSubmitName}
         >
           <label htmlFor="settings-name">Business name</label>
           <input
             id="settings-name"
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
+            onChange={handleNameChange}
             placeholder="e.g. Rowan & Co."
             required
             value={name}
@@ -90,16 +148,7 @@ export function SettingsForm({
         <p>Updates where you sign in and receive fleet alerts.</p>
         <form
           className="settings-form"
-          onSubmit={async (event) => {
-            await run(
-              event,
-              async () =>
-                await updateAccountEmail(
-                  String(new FormData(event.currentTarget).get("email") ?? ""),
-                  String(new FormData(event.currentTarget).get("password") ?? "")
-                )
-            );
-          }}
+          onSubmit={handleSubmitEmail}
         >
           <label htmlFor="settings-email">Email address</label>
           <input defaultValue={email} id="settings-email" name="email" required type="email" />
@@ -122,16 +171,7 @@ export function SettingsForm({
         <p>Use at least 8 characters for your new password.</p>
         <form
           className="settings-form"
-          onSubmit={async (event) => {
-            await run(
-              event,
-              async () =>
-                await changePassword(
-                  String(new FormData(event.currentTarget).get("password") ?? ""),
-                  String(new FormData(event.currentTarget).get("newPassword") ?? "")
-                )
-            );
-          }}
+          onSubmit={handleSubmitPassword}
         >
           <label htmlFor="settings-new-password">New password</label>
           <input
@@ -168,12 +208,7 @@ export function SettingsForm({
         ) : (
           <form
             className="settings-form"
-            onSubmit={async (event) => {
-              await run(
-                event,
-                async () => await cancelSubscription(String(new FormData(event.currentTarget).get("password") ?? ""))
-              );
-            }}
+            onSubmit={handleSubmitCancel}
           >
             <label htmlFor="settings-cancel-password">Current password</label>
             <input
@@ -196,12 +231,7 @@ export function SettingsForm({
         <p>This permanently removes your account, fleet and billing details. This cannot be undone.</p>
         <form
           className="settings-form"
-          onSubmit={async (event) => {
-            await run(
-              event,
-              async () => await deleteAccount(String(new FormData(event.currentTarget).get("password") ?? ""))
-            );
-          }}
+          onSubmit={handleSubmitDelete}
         >
           <label htmlFor="settings-delete-password">Current password</label>
           <input

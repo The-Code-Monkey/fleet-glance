@@ -1,6 +1,6 @@
 "use client";
 
-import { type SyntheticEvent, useState } from "react";
+import { type ChangeEvent, type SyntheticEvent, useCallback, useState } from "react";
 
 import { passwordUpdateStatus, resetEmailStatus, submitButtonLabel } from "@/lib/password-reset";
 
@@ -58,6 +58,34 @@ function PasswordResetForm({ mode }: { readonly mode: "request" | "update" }) {
     setIsLoading(false);
   }
 
+  const handleEmailChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      setEmail(event.target.value);
+    },
+    [setEmail]
+  );
+
+  const handlePasswordChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      setPassword(event.target.value);
+    },
+    [setPassword]
+  );
+
+  const handleConfirmationChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      setConfirmation(event.target.value);
+    },
+    [setConfirmation]
+  );
+
+  const handleSubmit = useCallback(
+    (event: SyntheticEvent<HTMLFormElement>) => {
+      void submit(event);
+    },
+    [submit]
+  );
+
   if (isComplete) {
     return <PasswordResetComplete message={message} />;
   }
@@ -75,16 +103,14 @@ function PasswordResetForm({ mode }: { readonly mode: "request" | "update" }) {
               : "Choose a strong password for your FleetGlance account."}
           </p>
         </div>
-        <form className="auth-form" onSubmit={submit}>
+        <form className="auth-form" onSubmit={handleSubmit}>
           {mode === "request" ? (
             <>
               <label htmlFor="reset-email">Work email</label>
               <input
                 autoComplete="email"
                 id="reset-email"
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                }}
+                onChange={handleEmailChange}
                 placeholder="you@company.co.uk"
                 required
                 type="email"
@@ -98,9 +124,7 @@ function PasswordResetForm({ mode }: { readonly mode: "request" | "update" }) {
                 autoComplete="new-password"
                 id="new-password"
                 minLength={8}
-                onChange={(event) => {
-                  setPassword(event.target.value);
-                }}
+                onChange={handlePasswordChange}
                 placeholder="At least 8 characters"
                 required
                 type="password"
@@ -111,9 +135,7 @@ function PasswordResetForm({ mode }: { readonly mode: "request" | "update" }) {
                 autoComplete="new-password"
                 id="confirm-password"
                 minLength={8}
-                onChange={(event) => {
-                  setConfirmation(event.target.value);
-                }}
+                onChange={handleConfirmationChange}
                 placeholder="Repeat your new password"
                 required
                 type="password"
