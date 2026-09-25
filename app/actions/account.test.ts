@@ -72,6 +72,12 @@ function from(
 
 const activeUser = { auth: undefined, id: "user-1" };
 
+function setProcessEnvironment() {
+  process.env.STRIPE_SECRET_KEY = "sk_test_123";
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "anon-key";
+}
+
 function setUp(
   overrides: { cancelledCustomer?: string | null; profileEmail?: string | null; updateError?: unknown } = {}
 ) {
@@ -112,12 +118,6 @@ afterEach(() => {
   delete process.env.NEXT_PUBLIC_SUPABASE_URL;
   delete process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 });
-
-function setProcessEnvironment() {
-  process.env.STRIPE_SECRET_KEY = "sk_test_123";
-  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "anon-key";
-}
 
 describe("settings account actions: updates", () => {
   it("updates the account name after verifying the password", async () => {

@@ -3,14 +3,15 @@
 
 import { POST } from "./route";
 
+function request(body: string | null) {
+  return new Request("http://localhost/api/dvsa", {
+    body: body ?? undefined,
+    headers: { "Content-Type": "application/json" },
+    method: "POST",
+  });
+}
+
 describe("POST /api/dvsa", () => {
-  function request(body: string | null) {
-    return new Request("http://localhost/api/dvsa", {
-      body: body ?? undefined,
-      headers: { "Content-Type": "application/json" },
-      method: "POST",
-    });
-  }
 
   it("accepts a registration and returns a pending lookup", async () => {
     const response = await POST(request(JSON.stringify({ registration: "  lk21 xpt  " })));

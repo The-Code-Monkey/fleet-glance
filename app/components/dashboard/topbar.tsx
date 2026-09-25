@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { createClient } from "@/lib/supabase/client";
+import { signOut } from "@/lib/sign-out";
 
 export function Topbar({
   accountInitial,
@@ -16,13 +16,6 @@ export function Topbar({
   readonly heading: string;
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  async function signOut() {
-    const supabase = createClient();
-
-    await supabase.auth.signOut();
-    globalThis.location.assign("/auth/login");
-  }
 
   return (
     <header className="topbar">

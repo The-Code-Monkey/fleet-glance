@@ -1,5 +1,11 @@
 import type { Vehicle, VehicleStatus } from "./types";
 
+const statusTones: Record<VehicleStatus, string> = {
+  "Due soon": "warning",
+  Expired: "danger",
+  Valid: "success",
+};
+
 function FleetTable({
   notice,
   onRefresh,
@@ -9,6 +15,15 @@ function FleetTable({
   readonly onRefresh: () => void;
   readonly vehicles: Vehicle[];
 }) {
+  function Status({ value }: { readonly value: VehicleStatus }) {
+    return (
+      <span data-status={statusTones[value]}>
+        <i aria-hidden="true" />
+        {value}
+      </span>
+    );
+  }
+
   return (
     <section className="fleet-section">
       <div className="section-heading">
@@ -65,21 +80,6 @@ function FleetTable({
         </table>
       </div>
     </section>
-  );
-}
-
-const STATUS_TONES: Record<VehicleStatus, string> = {
-  "Due soon": "warning",
-  Expired: "danger",
-  Valid: "success",
-};
-
-function Status({ value }: { readonly value: VehicleStatus }) {
-  return (
-    <span data-status={STATUS_TONES[value]}>
-      <i aria-hidden="true" />
-      {value}
-    </span>
   );
 }
 

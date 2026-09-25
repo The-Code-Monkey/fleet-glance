@@ -4,19 +4,10 @@ import { type SyntheticEvent, useState } from "react";
 import { readonlyURL } from "readonly-types";
 
 import { linkStripeAccount } from "@/app/actions/stripe";
+import { confirmationMessage, submitButtonLabel } from "@/lib/auth-form-utils";
 import { createClient } from "@/lib/supabase/client";
 
-const PAYMENT_LINK_FAILURE = "Your payment is confirmed, but we could not link it to your account. Contact hello@fleetglance.co.uk with your order reference.";
-
-function confirmationMessage(error: { message: string } | null | undefined): string {
-  return error !== null && error !== undefined && error.message.toLowerCase().includes("confirm")
-    ? "Check your email to confirm your account."
-    : "Invalid email or password.";
-}
-
-function submitButtonLabel(mode: "login" | "signup"): string {
-  return mode === "login" ? "Sign in to FleetGlance" : "Create account";
-}
+const paymentLinkFailure = "Your payment is confirmed, but we could not link it to your account. Contact hello@fleetglance.co.uk with your order reference.";
 
 export function AuthForm({
   initialEmail = "",
@@ -33,19 +24,6 @@ export function AuthForm({
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  async function finishSignIn(result: {
-    data: { session?: { access_token: string } | null; user?: { id?: string } | null };
-  }): Promise<void> {
-    if (mode !== "signup") {
-      globalThis.location.assign("/dashboard");
-
-      return;
-    }
-
-    await linkStripePayment(result);
-    ensureSignupConfirmedSession(result);
-  }
-
   async function linkStripePayment(result: { data: { user?: { id?: string } | null } }): Promise<void> {
     const userId = result.data.user?.id;
 
@@ -57,10 +35,10 @@ export function AuthForm({
       const linked = await linkStripeAccount(userId, sessionId);
 
       if (!linked.isOk) {
-        setMessage(PAYMENT_LINK_FAILURE);
+        setMessage(paymentLinkFailure);
       }
     } catch {
-      setMessage(PAYMENT_LINK_FAILURE);
+      setMessage(paymentLinkFailure);
     }
   }
 
@@ -70,6 +48,19 @@ export function AuthForm({
     }
 
     setMessage((previous) => previous || "Check your email to confirm your FleetGlance account.");
+  }
+
+  async function finishSignIn(result: {
+    data: { session?: { access_token: string } | null; user?: { id?: string } | null };
+  }): Promise<void> {
+    if (mode !== "signup") {
+      globalThis.location.assign("/dashboard");
+
+      return;
+    }
+
+    await linkStripePayment(result);
+    ensureSignupConfirmedSession(result);
   }
 
   async function submit(event: SyntheticEvent<HTMLFormElement>) {

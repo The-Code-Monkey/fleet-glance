@@ -15,7 +15,7 @@ interface Status {
   message: string;
 }
 
-const PLAN_LABELS: Record<string, string> = { enterprise: "Enterprise", pro: "Pro", standard: "Standard" };
+const planLabels: Record<string, string> = { enterprise: "Enterprise", pro: "Pro", standard: "Standard" };
 
 export function SettingsForm({
   accountName,
@@ -45,7 +45,7 @@ export function SettingsForm({
     setStatus(result.isOk ? { isOk: true, message: result.message } : { isOk: false, message: result.error });
   }
 
-  const planLabel = PLAN_LABELS[plan] ?? "Standard";
+  const planLabel = planLabels[plan] ?? "Standard";
 
   return (
     <div className="settings-grid">

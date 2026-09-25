@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { readonlyURL } from "readonly-types";
 
+import { safeDestination, validatedExchangeCode } from "@/lib/auth-callback";
 import { createClient } from "@/lib/supabase/server";
 
 async function GET(request: Request) {
@@ -21,22 +22,6 @@ async function GET(request: Request) {
   }
 
   return NextResponse.redirect(readonlyURL(destination, origin)?.toString() ?? destination);
-}
-
-function safeDestination(next: string | null): string {
-  if (next === null || next === "") {
-    return "/auth/login";
-  }
-
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/auth/login";
-}
-
-function validatedExchangeCode(code: string | null): string | null {
-  if (code === null || code === "") {
-    return null;
-  }
-
-  return code;
 }
 
 export { GET };

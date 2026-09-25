@@ -2,6 +2,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { firstCall } from "@/lib/mock";
+
 import { AuthForm } from "./auth-form";
 
 const { assignMock, linkStripeAccountMock, supabaseMock } = vi.hoisted(() => {
@@ -111,7 +113,7 @@ describe("AuthForm", () => {
       await user.click(screen.getByRole("button", { name: "Create account" }));
       expect(supabaseMock.auth.signUp).toHaveBeenCalledTimes(1);
 
-      const [options] = supabaseMock.auth.signUp.mock.calls[0]!;
+      const [options] = firstCall(supabaseMock.auth.signUp);
 
       expect(options.email).toBe("asi@company.co.uk");
       expect(options.options.emailRedirectTo).toContain("/auth/callback");
@@ -191,10 +193,14 @@ describe("AuthForm", () => {
   it("disables the submit button and shows a loading label while submitting", async () => {
     const user = userEvent.setup();
 
-    let resolveSubmission: (value: { data: { session: null }; error: null }) => void;
+    let resolveSubmission: ((value: { data: { session: null }; error: null }) => void) | null = null;
+
+    function settleSubmission(value: { data: { session: null }; error: null }): void {
+      resolveSubmission?.(value);
+    }
 
     supabaseMock.auth.signInWithPassword.mockReturnValue(
-      new Promise((resolve) => {
+      new Promise<{ data: { session: null }; error: null }>((resolve) => {
         resolveSubmission = resolve;
       })
     );
@@ -203,6 +209,6 @@ describe("AuthForm", () => {
     await user.type(screen.getByLabelText("Password"), "password1");
     await user.click(screen.getByRole("button", { name: "Sign in to FleetGlance" }));
     expect(await screen.findByRole("button", { name: "Please wait…" })).toBeDisabled();
-    resolveSubmission!({ data: { session: null }, error: null });
+    settleSubmission({ data: { session: null }, error: null });
   });
 });

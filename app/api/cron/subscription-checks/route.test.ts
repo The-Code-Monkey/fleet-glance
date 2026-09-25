@@ -2,6 +2,7 @@
 import { afterEach, beforeEach,  vi } from "vitest";
 
 import { env } from "@/lib/env";
+import { firstCall } from "@/lib/mock";
 
 import { GET } from "./route";
 
@@ -24,7 +25,7 @@ vi.mock("stripe", () => ({
 }));
 
 function expectAlertPayload(fetchMock: ReturnType<typeof vi.fn>, to: string) {
-  const [url, init] = fetchMock.mock.calls[0]!;
+  const [url, init] = firstCall(fetchMock);
 
   expect(url).toBe("https://api.resend.com/emails");
   expect(init.headers).toEqual({ Authorization: "Bearer re_key", "Content-Type": "application/json" });
@@ -45,6 +46,17 @@ const originalStripe = env("STRIPE_SECRET_KEY");
 
 const accounts = [{ account_type: "pro", id: "acct-1", stripe_customer_id: "cus_123" }];
 const owners = [{ account_id: "acct-1", email: "fleet@example.co.uk" }];
+
+function setUpPaidAccount() {
+  process.env.STRIPE_SECRET_KEY = "sk_test_123";
+  process.env.RESEND_API_KEY = "re_key";
+  accountsSelectMock.mockReturnValue({
+    neq: vi.fn().mockReturnValue({ is: vi.fn().mockResolvedValue({ data: accounts }) }),
+  });
+  profilesSelectMock.mockReturnValue({
+    in: vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ data: owners }) }),
+  });
+}
 
 describe("/api/cron/subscription-checks", () => {
   beforeEach(() => {
@@ -71,17 +83,6 @@ describe("/api/cron/subscription-checks", () => {
 
     vi.unstubAllGlobals();
   });
-
-  function setUpPaidAccount() {
-    process.env.STRIPE_SECRET_KEY = "sk_test_123";
-    process.env.RESEND_API_KEY = "re_key";
-    accountsSelectMock.mockReturnValue({
-      neq: vi.fn().mockReturnValue({ is: vi.fn().mockResolvedValue({ data: accounts }) }),
-    });
-    profilesSelectMock.mockReturnValue({
-      in: vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ data: owners }) }),
-    });
-  }
 
   it("rejects requests without the bearer token when a secret is set", async () => {
     process.env.CRON_SECRET = "secret123";
@@ -157,7 +158,8 @@ describe("/api/cron/subscription-checks", () => {
 
     await GET(new Request("http://localhost/api/cron/subscription-checks"));
 
-    const payload = JSON.parse(fetchMock.mock.calls[0]![1].body as string);
+    const [, init] = firstCall(fetchMock);
+    const payload = JSON.parse(init.body as string);
 
     expect(payload.from).toBe("FleetGlance <alerts@fleetglance.co.uk>");
   });

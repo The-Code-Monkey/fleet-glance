@@ -2,6 +2,7 @@
 import { afterEach, beforeEach,  vi } from "vitest";
 
 import { env } from "@/lib/env";
+import { firstCall } from "@/lib/mock";
 
 import { GET, POST } from "./route";
 
@@ -10,10 +11,24 @@ const recipient = {
   items: [{ dueDate: "14 Mar 2025", item: "MOT", registration: "LK21 XPT", vehicle: "Ford Transit Custom" }],
 };
 
-function expectResendAlert(fetchMock: ReturnType<typeof vi.fn>, to: string, subject: string) {
-  const [, init] = fetchMock.mock.calls[0]!;
+function bodyRequest(payload: unknown, authorization?: string) {
+  const headers: { [key: string]: string } = { "Content-Type": "application/json" };
 
-  expect(fetchMock.mock.calls[0]![0]).toBe("https://api.resend.com/emails");
+  if (authorization !== undefined) {
+    headers.authorization = authorization;
+  }
+
+  return new Request("http://localhost/api/cron/monthly-alerts", {
+    body: JSON.stringify(payload),
+    headers,
+    method: "POST",
+  });
+}
+
+function expectResendAlert(fetchMock: ReturnType<typeof vi.fn>, to: string, subject: string) {
+  const [, init] = firstCall(fetchMock);
+
+  expect(firstCall(fetchMock)[0]).toBe("https://api.resend.com/emails");
   expect(init.method).toBe("POST");
   expect(init.headers).toEqual({ Authorization: "Bearer re_key", "Content-Type": "application/json" });
 
@@ -83,20 +98,6 @@ describe("/api/cron/monthly-alerts", () => {
   });
 
   describe("POST", () => {
-    function bodyRequest(payload: unknown, authorization?: string) {
-      const headers: { [key: string]: string } = { "Content-Type": "application/json" };
-
-      if (authorization !== undefined) {
-        headers.authorization = authorization;
-      }
-
-      return new Request("http://localhost/api/cron/monthly-alerts", {
-        body: JSON.stringify(payload),
-        headers,
-        method: "POST",
-      });
-    }
-
     it("rejects unauthorized requests when a secret is set", async () => {
       process.env.CRON_SECRET = "secret123";
 
@@ -173,7 +174,8 @@ describe("/api/cron/monthly-alerts", () => {
 
       await POST(bodyRequest({ recipients: [recipient] }));
 
-      const payload = JSON.parse(fetchMock.mock.calls[0]![1].body as string);
+      const [, init] = firstCall(fetchMock);
+      const payload = JSON.parse(init.body as string);
 
       expect(payload.from).toBe("FleetGlance <alerts@fleetglance.co.uk>");
     });

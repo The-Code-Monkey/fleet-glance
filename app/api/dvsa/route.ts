@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
-  let body: Record<string, unknown>;
-
-  try {
-    body = await request.json();
-  } catch {
-    body = {};
-  }
+  const body = await (async () => {
+    try {
+      return (await request.json()) as Record<string, unknown>;
+    } catch {
+      return {};
+    }
+  })();
 
   const registration = typeof body.registration === "string" ? body.registration.trim().toUpperCase() : "";
 

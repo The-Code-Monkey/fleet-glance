@@ -9,7 +9,7 @@ function percentOfFleet(part: number, total: number): number | undefined {
   return ratio === undefined ? undefined : Math.round(ratio * PERCENT);
 }
 
-export function Stats({ vehicles }: { readonly vehicles: Vehicle[] }) {
+function Stats({ vehicles }: { readonly vehicles: Vehicle[] }) {
   const { length: motCompliant } = vehicles.filter((vehicle) => vehicle.mot === "Valid");
   const { length: needsAttention } = vehicles.filter(
     (vehicle) => vehicle.mot !== "Valid" || vehicle.tax !== "Valid" || vehicle.recalls > 0
@@ -49,3 +49,5 @@ export function Stats({ vehicles }: { readonly vehicles: Vehicle[] }) {
     </section>
   );
 }
+
+export { Stats };
