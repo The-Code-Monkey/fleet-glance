@@ -34,9 +34,9 @@ describe("GET /api/checkout/verify", () => {
   });
 
   function request(sessionId: string | null) {
-    const url = sessionId
-      ? `http://localhost/api/checkout/verify?session_id=${encodeURIComponent(sessionId)}`
-      : "http://localhost/api/checkout/verify";
+    const url = sessionId === null
+      ? "http://localhost/api/checkout/verify"
+      : `http://localhost/api/checkout/verify?session_id=${encodeURIComponent(sessionId)}`;
 
     return new Request(url);
   }

@@ -191,11 +191,11 @@ describe("AuthForm", () => {
   it("disables the submit button and shows a loading label while submitting", async () => {
     const user = userEvent.setup();
 
-    let resolve: (value: { data: { session: null }; error: null }) => void;
+    let resolveSubmission: (value: { data: { session: null }; error: null }) => void;
 
     supabaseMock.auth.signInWithPassword.mockReturnValue(
-      new Promise((resolver) => {
-        resolve = resolver;
+      new Promise((resolve) => {
+        resolveSubmission = resolve;
       })
     );
     render(<AuthForm mode="login" />);
@@ -203,6 +203,6 @@ describe("AuthForm", () => {
     await user.type(screen.getByLabelText("Password"), "password1");
     await user.click(screen.getByRole("button", { name: "Sign in to FleetGlance" }));
     expect(await screen.findByRole("button", { name: "Please wait…" })).toBeDisabled();
-    resolve!({ data: { session: null }, error: null });
+    resolveSubmission!({ data: { session: null }, error: null });
   });
 });

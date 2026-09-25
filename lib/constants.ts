@@ -7,6 +7,18 @@ export const MAX_VEHICLE_COUNT = 500;
 
 export const DECIMAL_PLACES = 2;
 
+export const CENTS_PER_POUND = 100;
+
+export const BASE36_RADIX = 36;
+
+export const MIN_PASSWORD_LENGTH = 8;
+
+export const PERCENT = 100;
+
+export const PROFILE_LOOKUP_RETRIES = 4;
+
+export const PROFILE_LOOKUP_RETRY_DELAY_MS = 400;
+
 
 
 export const BASE_PRICES = {

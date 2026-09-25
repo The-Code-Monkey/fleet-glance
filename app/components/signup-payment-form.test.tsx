@@ -80,7 +80,7 @@ describe("SignupPaymentForm", () => {
     expect(screen.getByRole("button", { name: /Continue for £5.00 \/ month/v })).toBeInTheDocument();
   });
 
-  it("falls back to the base price when the vehicle count is cleared", async () => {
+  it("falls back to the base price when the vehicle count is cleared", () => {
     render(<SignupPaymentForm />);
 
     const count = screen.getByLabelText("How many vehicles?");

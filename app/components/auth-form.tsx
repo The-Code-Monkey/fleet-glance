@@ -1,9 +1,22 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type SyntheticEvent, useState } from "react";
+import { readonlyURL } from "readonly-types";
 
 import { linkStripeAccount } from "@/app/actions/stripe";
 import { createClient } from "@/lib/supabase/client";
+
+const PAYMENT_LINK_FAILURE = "Your payment is confirmed, but we could not link it to your account. Contact hello@fleetglance.co.uk with your order reference.";
+
+function confirmationMessage(error: { message: string } | null | undefined): string {
+  return error !== null && error !== undefined && error.message.toLowerCase().includes("confirm")
+    ? "Check your email to confirm your account."
+    : "Invalid email or password.";
+}
+
+function submitButtonLabel(mode: "login" | "signup"): string {
+  return mode === "login" ? "Sign in to FleetGlance" : "Create account";
+}
 
 export function AuthForm({
   initialEmail = "",
@@ -19,56 +32,66 @@ export function AuthForm({
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const buttonLabel = !isLoading && mode === "login" ? "Sign in to FleetGlance" : "Create account";
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function finishSignIn(result: {
+    data: { session?: { access_token: string } | null; user?: { id?: string } | null };
+  }): Promise<void> {
+    if (mode !== "signup") {
+      globalThis.location.assign("/dashboard");
+
+      return;
+    }
+
+    await linkStripePayment(result);
+    ensureSignupConfirmedSession(result);
+  }
+
+  async function linkStripePayment(result: { data: { user?: { id?: string } | null } }): Promise<void> {
+    const userId = result.data.user?.id;
+
+    if (userId === undefined || userId === "" || sessionId === "") {
+      return;
+    }
+
+    try {
+      const linked = await linkStripeAccount(userId, sessionId);
+
+      if (!linked.isOk) {
+        setMessage(PAYMENT_LINK_FAILURE);
+      }
+    } catch {
+      setMessage(PAYMENT_LINK_FAILURE);
+    }
+  }
+
+  function ensureSignupConfirmedSession(result: { data: { session?: { access_token: string } | null } }): void {
+    if (result.data.session !== null && result.data.session !== undefined) {
+      return;
+    }
+
+    setMessage((previous) => previous || "Check your email to confirm your FleetGlance account.");
+  }
+
+  async function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     setIsLoading(true);
     setMessage("");
 
-    const confirmationUrl = new URL("/auth/callback", globalThis.location.origin);
-
-    confirmationUrl.searchParams.set("next", "/auth/login");
+    const callbackUrl = readonlyURL("/auth/callback", globalThis.location.origin)?.toString() ?? "/auth/callback";
 
     const result =
       mode === "login"
         ? await supabase.auth.signInWithPassword({ email, password })
         : await supabase.auth.signUp({
             email,
-            options: { emailRedirectTo: confirmationUrl.toString() },
+            options: { emailRedirectTo: `${callbackUrl}?next=${encodeURIComponent("/auth/login")}` },
             password,
           });
 
-    if (result.error) {
-      setMessage(
-        result.error.message.toLowerCase().includes("confirm")
-          ? "Check your email to confirm your account."
-          : "Invalid email or password."
-      );
-    } else if (mode === "signup") {
-      const userId = result.data.user?.id;
-
-      if (userId && sessionId) {
-        try {
-          const linked = await linkStripeAccount(userId, sessionId);
-
-          if (!linked.isOk) {
-            setMessage(
-              "Your payment is confirmed, but we could not link it to your account. Contact hello@fleetglance.co.uk with your order reference."
-            );
-          }
-        } catch {
-          setMessage(
-            "Your payment is confirmed, but we could not link it to your account. Contact hello@fleetglance.co.uk with your order reference."
-          );
-        }
-      }
-
-      if (!result.data.session) {
-        setMessage((previous) => previous || "Check your email to confirm your FleetGlance account.");
-      }
-    } else if (mode === "login") {
-      globalThis.location.assign("/dashboard");
+    if (result.error !== null && result.error !== undefined) {
+      setMessage(confirmationMessage(result.error));
+    } else {
+      await finishSignIn(result);
     }
 
     setIsLoading(false);
@@ -80,7 +103,7 @@ export function AuthForm({
         <a className="brand auth-brand" href="/">
           <span className="brand-mark">F</span>
           <strong>FleetGlance</strong>
-            <small>Vehicle operations</small>
+          <small>Vehicle operations</small>
         </a>
         <div className="auth-copy">
           <p className="eyebrow">Fleet operations, simplified</p>
@@ -108,17 +131,17 @@ export function AuthForm({
           <input
             autoComplete={mode === "login" ? "current-password" : "new-password"}
             id="auth-password"
-            minLength={6}
+            minLength={8}
             onChange={(event) => {
               setPassword(event.target.value);
             }}
-            placeholder="At least 6 characters"
+            placeholder="At least 8 characters"
             required
             type="password"
             value={password}
           />
           <button className="primary-button auth-submit" disabled={isLoading} type="submit">
-            {isLoading ? "Please wait…" : buttonLabel}
+            {isLoading ? "Please wait…" : submitButtonLabel(mode)}
           </button>
           {mode === "login" && (
             <a className="auth-forgot" href="/auth/forgot-password">

@@ -10,6 +10,22 @@ const recipient = {
   items: [{ dueDate: "14 Mar 2025", item: "MOT", registration: "LK21 XPT", vehicle: "Ford Transit Custom" }],
 };
 
+function expectResendAlert(fetchMock: ReturnType<typeof vi.fn>, to: string, subject: string) {
+  const [, init] = fetchMock.mock.calls[0]!;
+
+  expect(fetchMock.mock.calls[0]![0]).toBe("https://api.resend.com/emails");
+  expect(init.method).toBe("POST");
+  expect(init.headers).toEqual({ Authorization: "Bearer re_key", "Content-Type": "application/json" });
+
+  const payload = JSON.parse(init.body as string);
+
+  expect(payload.from).toBe("FleetGlance <alerts@alerts.example.co.uk>");
+  expect(payload.to).toEqual([to]);
+  expect(payload.subject).toBe(subject);
+  expect(payload.html).toContain("<html>");
+  expect(payload.text).toContain("LK21 XPT");
+}
+
 describe("/api/cron/monthly-alerts", () => {
   const originalCron = env("CRON_SECRET");
   const originalApi = env("RESEND_API_KEY");
@@ -40,7 +56,7 @@ describe("/api/cron/monthly-alerts", () => {
     it("reports the job is ready when no secret is configured", async () => {
       delete process.env.CRON_SECRET;
 
-      const response = await GET(new Request("http://localhost/api/cron/monthly-alerts"));
+      const response = GET(new Request("http://localhost/api/cron/monthly-alerts"));
 
       expect(response.status).toBe(200);
       await expect(response.json()).resolves.toMatchObject({ sent: 0 });
@@ -49,16 +65,16 @@ describe("/api/cron/monthly-alerts", () => {
     it("rejects requests without the bearer token when a secret is set", async () => {
       process.env.CRON_SECRET = "secret123";
 
-      const response = await GET(new Request("http://localhost/api/cron/monthly-alerts"));
+      const response = GET(new Request("http://localhost/api/cron/monthly-alerts"));
 
       expect(response.status).toBe(401);
       await expect(response.json()).resolves.toEqual({ error: "Unauthorized" });
     });
 
-    it("accepts the correct bearer token", async () => {
+    it("accepts the correct bearer token", () => {
       process.env.CRON_SECRET = "secret123";
 
-      const response = await GET(
+      const response = GET(
         new Request("http://localhost/api/cron/monthly-alerts", { headers: { authorization: "Bearer secret123" } })
       );
 
@@ -70,7 +86,7 @@ describe("/api/cron/monthly-alerts", () => {
     function bodyRequest(payload: unknown, authorization?: string) {
       const headers: { [key: string]: string } = { "Content-Type": "application/json" };
 
-      if (authorization) {
+      if (authorization !== undefined) {
         headers.authorization = authorization;
       }
 
@@ -144,20 +160,7 @@ describe("/api/cron/monthly-alerts", () => {
 
       expect(fetchMock).toHaveBeenCalledTimes(2);
 
-      const [, init] = fetchMock.mock.calls[0]!;
-
-      expect(fetchMock.mock.calls[0]![0]).toBe("https://api.resend.com/emails");
-      expect(init.method).toBe("POST");
-
-      expect(init.headers).toEqual({ Authorization: "Bearer re_key", "Content-Type": "application/json" });
-
-      const payload = JSON.parse(init.body as string);
-
-      expect(payload.from).toBe("FleetGlance <alerts@alerts.example.co.uk>");
-      expect(payload.to).toEqual(["fleet@example.co.uk"]);
-      expect(payload.subject).toBe("1 fleet item needs your attention");
-      expect(payload.html).toContain("<html>");
-      expect(payload.text).toContain("LK21 XPT");
+      expectResendAlert(fetchMock, "fleet@example.co.uk", "1 fleet item needs your attention");
     });
 
     it("uses the default email domain when none is configured", async () => {

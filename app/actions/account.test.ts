@@ -94,32 +94,32 @@ function setUp(
   anonClientMock.auth.signInWithPassword.mockResolvedValue({ error: null });
 }
 
-describe("settings account actions", () => {
-  beforeEach(() => {
-    supabaseMock.auth.getUser.mockReset();
-    adminMock.from.mockReset();
-    adminMock.auth.admin.updateUserById.mockReset();
-    adminMock.auth.admin.deleteUser.mockReset();
-    anonClientMock.auth.signInWithPassword.mockReset();
-    subscriptionsListMock.mockReset();
-    subscriptionsCancelMock.mockReset();
-    subscriptionsListMock.mockResolvedValue({ data: [] });
-    supabaseMock.auth.getUser.mockResolvedValue({ data: { user: activeUser } });
-    setProcessEnvironment();
-  });
+beforeEach(() => {
+  supabaseMock.auth.getUser.mockReset();
+  adminMock.from.mockReset();
+  adminMock.auth.admin.updateUserById.mockReset();
+  adminMock.auth.admin.deleteUser.mockReset();
+  anonClientMock.auth.signInWithPassword.mockReset();
+  subscriptionsListMock.mockReset();
+  subscriptionsCancelMock.mockReset();
+  subscriptionsListMock.mockResolvedValue({ data: [] });
+  supabaseMock.auth.getUser.mockResolvedValue({ data: { user: activeUser } });
+  setProcessEnvironment();
+});
 
-  afterEach(() => {
-    delete process.env.STRIPE_SECRET_KEY;
-    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
-    delete process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  });
+afterEach(() => {
+  delete process.env.STRIPE_SECRET_KEY;
+  delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+  delete process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+});
 
-  function setProcessEnvironment() {
-    process.env.STRIPE_SECRET_KEY = "sk_test_123";
-    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "anon-key";
-  }
+function setProcessEnvironment() {
+  process.env.STRIPE_SECRET_KEY = "sk_test_123";
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "anon-key";
+}
 
+describe("settings account actions: updates", () => {
   it("updates the account name after verifying the password", async () => {
     setUp();
 
@@ -178,11 +178,13 @@ describe("settings account actions", () => {
   it("rejects a short new password", async () => {
     setUp();
 
-    const result = await changePassword("oldpass", "123");
+    const result = await changePassword("oldpass", "1234567");
 
-    expect(result).toEqual({ error: "New password must be at least 6 characters.", isOk: false });
+    expect(result).toEqual({ error: "New password must be at least 8 characters.", isOk: false });
   });
+});
 
+describe("settings account actions: cancellations, deletions and failures", () => {
   it("cancels stripe subscriptions and marks the account cancelled", async () => {
     setUp();
     subscriptionsListMock.mockResolvedValue({ data: [{ id: "sub_1" }, { id: "sub_2" }] });

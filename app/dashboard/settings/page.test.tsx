@@ -37,7 +37,7 @@ const redirectMock = vi.hoisted(() =>
 
 vi.mock("@/lib/supabase/server", () => ({
 
-  createClient: async () => supabaseMock,
+  createClient: () => supabaseMock,
 }));
 
 vi.mock("@/app/components/settings-form", () => ({ SettingsForm: settingsFormMock }));

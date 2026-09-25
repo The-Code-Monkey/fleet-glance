@@ -35,7 +35,7 @@ function Page() {
 
         const result = await verifySession(parameters);
 
-        if (!result?.isPaid) {
+        if (result === null || !result.isPaid) {
           return;
         }
 
@@ -55,7 +55,7 @@ function Page() {
 function redirectCreateAccount(email: string | undefined, sessionId: string): void {
   const nextUrl = readonlyUrl(globalThis.location.origin, "/auth/create-account", {
     sessionId,
-    ...(email ? { email } : {}),
+    ...(email !== undefined && email !== "" ? { email } : {}),
   });
 
   globalThis.location.assign(nextUrl);
@@ -72,9 +72,10 @@ async function verifySession(
 
   const resp = await polyfilledFetch(`/api/checkout/verify?session_id=${encodeURIComponent(sessionId)}`);
 
-  const { email, isPaid }: CheckoutVerifyResponse = await resp.json();
+  const response: CheckoutVerifyResponse = await resp.json();
+  const email = typeof response.email === "string" ? response.email : undefined;
 
-  return { email, isPaid, sessionId };
+  return { email, isPaid: response.isPaid, sessionId };
 }
 
 export default Page;

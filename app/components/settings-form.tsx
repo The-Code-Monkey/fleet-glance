@@ -15,6 +15,8 @@ interface Status {
   message: string;
 }
 
+const PLAN_LABELS: Record<string, string> = { enterprise: "Enterprise", pro: "Pro", standard: "Standard" };
+
 export function SettingsForm({
   accountName,
   email,
@@ -43,13 +45,7 @@ export function SettingsForm({
     setStatus(result.isOk ? { isOk: true, message: result.message } : { isOk: false, message: result.error });
   }
 
-  let planLabel = "Standard";
-
-  if (plan === "pro") {
-    planLabel = "Pro";
-  } else if (plan === "enterprise") {
-    planLabel = "Enterprise";
-  }
+  const planLabel = PLAN_LABELS[plan] ?? "Standard";
 
   return (
     <div className="settings-grid">
@@ -123,7 +119,7 @@ export function SettingsForm({
       <section className="settings-card">
         <p className="eyebrow">Security</p>
         <h2>Change password</h2>
-        <p>Use at least 6 characters for your new password.</p>
+        <p>Use at least 8 characters for your new password.</p>
         <form
           className="settings-form"
           onSubmit={async (event) => {
@@ -141,7 +137,7 @@ export function SettingsForm({
           <input
             autoComplete="new-password"
             id="settings-new-password"
-            minLength={6}
+            minLength={8}
             name="newPassword"
             required
             type="password"

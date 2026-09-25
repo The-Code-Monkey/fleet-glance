@@ -1,66 +1,78 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type SyntheticEvent, useState } from "react";
 
 import { createClient } from "@/lib/supabase/client";
 
-function PasswordResetForm({ mode }: { readonly mode: "request" | "update" }) {
+function confirmationMatches(left: string, right: string): boolean {
+  return left === right;
+}
+
+function submitButtonLabel(mode: "request" | "update"): string {
+  return mode === "request" ? "Email me a reset link" : "Update password";
+}
+
+async function passwordUpdateStatus(
+  password: string,
+  confirmation: string
+): Promise<{ isComplete: boolean; message: string }> {
   const supabase = createClient();
+
+  if (!confirmationMatches(password, confirmation)) {
+    return { isComplete: false, message: "Your passwords do not match." };
+  }
+
+  const { error } = await supabase.auth.updateUser({ password });
+
+  if (error !== null && error !== undefined) {
+    return { isComplete: false, message: "We could not update your password. Please request a new reset link." };
+  }
+
+  return { isComplete: true, message: "Your password has been updated. You can now sign in." };
+}
+
+async function resetEmailStatus(email: string, origin: string): Promise<{ isComplete: boolean; message: string }> {
+  const supabase = createClient();
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/auth/callback?next=/auth/reset-password`,
+  });
+
+  if (error !== null && error !== undefined) {
+    return { isComplete: false, message: "We could not send that reset email. Please check the address and try again." };
+  }
+
+  return { isComplete: false, message: "Check your inbox for a secure password reset link." };
+}
+
+function PasswordResetForm({ mode }: { readonly mode: "request" | "update" }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
-  const submitLabel = !isLoading && mode === "request" ? "Email me a reset link" : "Update password";
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     setIsLoading(true);
     setMessage("");
 
-    if (mode === "request") {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${globalThis.location.origin}/auth/callback?next=/auth/reset-password`,
-      });
+    const status =
+      mode === "request"
+        ? await resetEmailStatus(email, globalThis.location.origin)
+        : await passwordUpdateStatus(password, confirmation);
 
-      setMessage(
-        error
-          ? "We could not send that reset email. Please check the address and try again."
-          : "Check your inbox for a secure password reset link."
-      );
-    } else if (password === confirmation) {
-      const { error } = await supabase.auth.updateUser({ password });
-
-      if (error) {
-        setMessage("We could not update your password. Please request a new reset link.");
-      } else {
-        setIsComplete(true);
-        setMessage("Your password has been updated. You can now sign in.");
-      }
-    } else {
-      setMessage("Your passwords do not match.");
+    if (status.isComplete) {
+      setIsComplete(true);
     }
 
+    setMessage(status.message);
     setIsLoading(false);
   }
 
   if (isComplete) {
-    return (
-      <main className="auth-shell">
-        <section className="auth-card">
-          <AuthBrand />
-          <div className="auth-copy">
-            <p className="eyebrow">Password updated</p>
-            <h1>You&apos;re back in control.</h1>
-            <p>{message}</p>
-          </div>
-          <a className="primary-button auth-submit auth-link-button" href="/auth/login">
-            Return to sign in
-          </a>
-        </section>
-      </main>
-    );
+    return <PasswordResetComplete message={message} />;
   }
 
   return (
@@ -98,11 +110,11 @@ function PasswordResetForm({ mode }: { readonly mode: "request" | "update" }) {
               <input
                 autoComplete="new-password"
                 id="new-password"
-                minLength={6}
+                minLength={8}
                 onChange={(event) => {
                   setPassword(event.target.value);
                 }}
-                placeholder="At least 6 characters"
+                placeholder="At least 8 characters"
                 required
                 type="password"
                 value={password}
@@ -111,7 +123,7 @@ function PasswordResetForm({ mode }: { readonly mode: "request" | "update" }) {
               <input
                 autoComplete="new-password"
                 id="confirm-password"
-                minLength={6}
+                minLength={8}
                 onChange={(event) => {
                   setConfirmation(event.target.value);
                 }}
@@ -123,7 +135,7 @@ function PasswordResetForm({ mode }: { readonly mode: "request" | "update" }) {
             </>
           )}
           <button className="primary-button auth-submit" disabled={isLoading} type="submit">
-            {isLoading ? "Please wait…" : submitLabel}
+            {isLoading ? "Please wait…" : submitButtonLabel(mode)}
           </button>
           {message && (
             <p className="auth-message" role="status">
@@ -139,12 +151,30 @@ function PasswordResetForm({ mode }: { readonly mode: "request" | "update" }) {
   );
 }
 
+function PasswordResetComplete({ message }: { readonly message: string }) {
+  return (
+    <main className="auth-shell">
+      <section className="auth-card">
+        <AuthBrand />
+        <div className="auth-copy">
+          <p className="eyebrow">Password updated</p>
+          <h1>You&apos;re back in control.</h1>
+          <p>{message}</p>
+        </div>
+        <a className="primary-button auth-submit auth-link-button" href="/auth/login">
+          Return to sign in
+        </a>
+      </section>
+    </main>
+  );
+}
+
 function AuthBrand() {
   return (
     <a className="brand auth-brand" href="/">
       <span className="brand-mark">F</span>
-        <strong>FleetGlance</strong>
-        <small>Vehicle operations</small>
+      <strong>FleetGlance</strong>
+      <small>Vehicle operations</small>
     </a>
   );
 }
