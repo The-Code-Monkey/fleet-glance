@@ -1,10 +1,15 @@
-import { NextResponse } from 'next/server'
+import { NextResponse } from "next/server";
+
+import { parseJsonRecord } from "@/lib/json";
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}))
-  const registration = typeof body.registration === 'string' ? body.registration.trim().toUpperCase() : ''
+  const body = await parseJsonRecord(request);
 
-  if (!registration) return NextResponse.json({ error: 'A vehicle registration is required.' }, { status: 400 })
+  const registration = typeof body.registration === "string" ? body.registration.trim().toUpperCase() : "";
 
-  return NextResponse.json({ registration, status: 'lookup_pending', message: 'DVSA lookup service stub ready.' })
+  if (registration === "") {
+    return NextResponse.json({ error: "A vehicle registration is required." }, { status: 400 });
+  }
+
+  return NextResponse.json({ message: "DVSA lookup service stub ready.", registration, status: "lookup_pending" });
 }

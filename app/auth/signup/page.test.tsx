@@ -1,14 +1,16 @@
-import { describe, expect, it, vi } from 'vitest'
-import { render } from '@testing-library/react'
-import SignupPage from './page'
+import { render } from "@testing-library/react"
+import { vi } from "vitest"
 
-const SignupPaymentFormMock = vi.hoisted(() => vi.fn(() => null))
+import SignupPage from "./page"
 
-vi.mock('@/app/components/signup-payment-form', () => ({ SignupPaymentForm: SignupPaymentFormMock }))
+const signupPaymentFormMock = vi.hoisted(() => vi.fn(() => null))
 
-describe('SignupPage', () => {
-  it('renders the payment form', () => {
+vi.mock("@/app/components/signup-payment-form", () => ({
+SignupPaymentForm: signupPaymentFormMock }))
+
+describe("SignupPage", () => {
+  it("renders the payment form", () => {
     render(<SignupPage />)
-    expect(SignupPaymentFormMock).toHaveBeenCalledTimes(1)
+    expect(signupPaymentFormMock).toHaveBeenCalledTimes(1)
   })
 })

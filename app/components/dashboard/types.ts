@@ -1,1 +1,1 @@
-export type { DashboardVehicle as Vehicle, VehicleStatus } from '@/lib/fleet-data'
+export type { DashboardVehicle as Vehicle, VehicleStatus } from "@/lib/fleet-data";

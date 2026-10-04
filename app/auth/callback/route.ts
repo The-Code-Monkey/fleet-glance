@@ -1,20 +1,27 @@
-import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { NextResponse } from "next/server";
+import { readonlyURL } from "readonly-types";
 
-export async function GET(request: Request) {
-  const requestUrl = new URL(request.url)
-  const code = requestUrl.searchParams.get('code')
-  const next = requestUrl.searchParams.get('next')
-  const destination = next && next.startsWith('/') && !next.startsWith('//') ? next : '/auth/login'
+import { safeDestination, validatedExchangeCode } from "@/lib/auth-callback";
+import { createClient } from "@/lib/supabase/server";
 
-  if (code) {
-    const supabase = await createClient()
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
+async function GET(request: Request) {
+  const requestUrl = readonlyURL(request.url);
+  const code = validatedExchangeCode(requestUrl?.searchParams.get("code") ?? null);
+  const destination = safeDestination(requestUrl?.searchParams.get("next") ?? null);
+  const requestOrigin = requestUrl?.origin;
+
+  if (code !== null) {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (error) {
-      return NextResponse.redirect(new URL('/auth/login?error=auth_callback', requestUrl.origin))
+      return NextResponse.redirect(
+        readonlyURL("/auth/login?error=auth_callback", requestOrigin)?.toString() ?? "/auth/login?error=auth_callback"
+      );
     }
   }
 
-  return NextResponse.redirect(new URL(destination, requestUrl.origin))
+  return NextResponse.redirect(readonlyURL(destination, requestOrigin)?.toString() ?? destination);
 }
+
+export { GET };

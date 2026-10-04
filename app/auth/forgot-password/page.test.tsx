@@ -1,14 +1,16 @@
-import { describe, expect, it, vi } from 'vitest'
-import { render } from '@testing-library/react'
-import ForgotPasswordPage from './page'
+import { render } from "@testing-library/react"
+import { vi } from "vitest"
 
-const PasswordResetPageMock = vi.hoisted(() => vi.fn(() => null))
+import ForgotPasswordPage from "./page"
 
-vi.mock('@/app/components/password-reset-form', () => ({ PasswordResetPage: PasswordResetPageMock }))
+const passwordResetPageMock = vi.hoisted(() => vi.fn(() => null))
 
-describe('ForgotPasswordPage', () => {
-  it('renders the request-password reset form', () => {
+vi.mock("@/app/components/password-reset-form", () => ({
+PasswordResetPage: passwordResetPageMock }))
+
+describe("ForgotPasswordPage", () => {
+  it("renders the request-password reset form", () => {
     render(<ForgotPasswordPage />)
-    expect(PasswordResetPageMock).toHaveBeenCalledTimes(1)
+    expect(passwordResetPageMock).toHaveBeenCalledTimes(1)
   })
 })

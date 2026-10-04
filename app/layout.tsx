@@ -1,43 +1,62 @@
-import type { Metadata, Viewport } from 'next'
-import { Analytics } from '@vercel/analytics/next'
-import './globals.css'
+import "./globals.css";
+
+import { Analytics } from "@vercel/analytics/next";
+import type { Metadata, Viewport } from "next";
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://fleetglance.co.uk'),
-  title: {
-    default: 'FleetGlance | Fleet Management for UK Businesses',
-    template: '%s | FleetGlance',
-  },
-  description: 'Simple fleet management for UK businesses. Track MOTs, servicing, tax and vehicle recalls in one clear dashboard.',
-  keywords: ['fleet management software', 'vehicle compliance', 'MOT reminders', 'fleet servicing', 'UK business fleet management'],
   alternates: {
-    canonical: '/',
+    canonical: "/",
   },
+
+  description:
+    "Simple fleet management for UK businesses. Track MOTs, servicing, tax and vehicle recalls in one clear dashboard.",
+
+  keywords: [
+    "fleet management software",
+    "vehicle compliance",
+    "MOT reminders",
+    "fleet servicing",
+    "UK business fleet management",
+  ],
+
+
+  metadataBase: new URL("https://fleetglance.co.uk"),
+
   openGraph: {
-    type: 'website',
-    locale: 'en_GB',
-    url: 'https://fleetglance.co.uk',
-    siteName: 'FleetGlance',
-    title: 'FleetGlance | Keep Your Fleet Moving Forward',
-    description: 'Track MOTs, servicing, tax and recalls in one clear dashboard built for growing UK businesses.',
+    description: "Track MOTs, servicing, tax and recalls in one clear dashboard built for growing UK businesses.",
+    locale: "en_GB",
+    siteName: "FleetGlance",
+    title: "FleetGlance | Keep Your Fleet Moving Forward",
+    type: "website",
+    url: "https://fleetglance.co.uk",
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'FleetGlance | Fleet Management for UK Businesses',
-    description: 'Stay ahead of MOTs, servicing, tax and vehicle recalls with FleetGlance.',
-  },
+
+
   robots: {
-    index: true,
+
     follow: true,
+
+    index: true,
   },
-}
+
+  title: {
+    default: "FleetGlance | Fleet Management for UK Businesses",
+    template: "%s | FleetGlance",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    description: "Stay ahead of MOTs, servicing, tax and vehicle recalls with FleetGlance.",
+    title: "FleetGlance | Fleet Management for UK Businesses",
+  },
+};
 
 export const viewport: Viewport = {
-  colorScheme: 'light',
-  themeColor: '#f4f5f0',
-}
+  colorScheme: "light",
+  themeColor: "#f4f5f0",
+};
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ readonly children: React.ReactNode }>) {
   return (
     <html lang="en">
       <body>
@@ -45,5 +64,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Analytics />
       </body>
     </html>
-  )
+  );
 }

@@ -1,14 +1,16 @@
-import { describe, expect, it, vi } from 'vitest'
-import { render } from '@testing-library/react'
-import LoginPage from './page'
+import { render } from "@testing-library/react"
+import { vi } from "vitest"
 
-const AuthFormMock = vi.hoisted(() => vi.fn(() => null))
+import LoginPage from "./page"
 
-vi.mock('@/app/components/auth-form', () => ({ AuthForm: AuthFormMock }))
+const authFormMock = vi.hoisted(() => vi.fn(() => null))
 
-describe('LoginPage', () => {
-  it('passes login mode to AuthForm', () => {
+vi.mock("@/app/components/auth-form", () => ({
+AuthForm: authFormMock }))
+
+describe("LoginPage", () => {
+  it("passes login mode to AuthForm", () => {
     render(<LoginPage />)
-    expect(AuthFormMock).toHaveBeenCalledWith({ mode: 'login' }, undefined)
+    expect(authFormMock).toHaveBeenCalledWith({ mode: "login" }, undefined)
   })
 })
