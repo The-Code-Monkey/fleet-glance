@@ -160,6 +160,9 @@ export default function MarketingHome() {
           <a href="/terms">Terms</a>
           <a href="/privacy">Privacy</a>
           <a href="/cookies">Cookies</a>
+          <a href="https://voxoradigital.com" rel="noopener" target="_blank">
+            Design &amp; Build by Voxora Digital
+          </a>
         </span>
       </footer>
     </main>
